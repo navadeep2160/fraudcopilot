@@ -12,11 +12,14 @@ ap.add_argument("--pkl", default="models/lamda_baseline_results.pkl"); ap.add_ar
 ap.add_argument("--train-years", type=int, nargs="+", default=[2013, 2014])
 ap.add_argument("--years", type=int, nargs="+", default=[2016, 2017, 2018, 2019, 2020])
 ap.add_argument("--min-n", type=int, default=150)
+ap.add_argument("--min-seen", type=int, default=50, help="a family counts as seen only with this many training malware samples")
 a = ap.parse_args()
 root = Path(a.root); blob = joblib.load(a.pkl); m, cal, thr = blob["models"][a.model]; keep = blob["fcols"]
-seen = set()
+cnt = pd.Series(dtype=float)
 for y in a.train_years:
-    _, yy, fam = load(root, a.version, y, None, keep, extra=True); seen |= set(fam[yy == 1])
+    _, yy, fam = load(root, a.version, y, None, keep, extra=True)
+    cnt = cnt.add(pd.Series(fam[yy == 1]).value_counts(), fill_value=0)
+seen = set(cnt[cnt >= a.min_seen].index)
 print(f"model={a.model} threshold={thr:.3f}  (recall = share of that family's malware flagged)\n")
 for y in a.years:
     X, yy, fam = load(root, a.version, y, None, keep, extra=True)
