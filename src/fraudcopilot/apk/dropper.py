@@ -6,7 +6,7 @@ from collections import Counter
 from ..evidence import EvidenceStore
 
 ZIP_MAGIC, DEX_MAGIC = b"PK\x03\x04", b"dex\n"
-KNOWN_MEDIA = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp3", ".ogg", ".mp4", ".webm", ".ttf", ".otf", ".woff", ".woff2", ".arsc", ".xml", ".txt", ".json", ".so", ".kotlin_module", ".version", ".properties")
+KNOWN_MEDIA = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp3", ".ogg", ".mp4", ".webm", ".ttf", ".otf", ".woff", ".woff2", ".arsc", ".xml", ".txt", ".json", ".so", ".kotlin_module", ".version", ".properties", ".prof", ".profm", ".rsa", ".dsa", ".ec", ".sf", ".mf")
 ENTROPY_THRESHOLD = 7.0   # bits/byte, TO TUNE on benign apps
 SAMPLE = 1024 * 1024
 
@@ -33,14 +33,14 @@ def xor_reveals(data: bytes) -> tuple[int, str] | None:
 
 
 def scan_apk_entries(path: str, store: EvidenceStore) -> dict:
-    found = {"candidates": 0, "recovered": 0}
+    found = {"candidates": 0, "recovered": 0, "entropy": 0}
     try:
         with zipfile.ZipFile(path) as z:
             for info in z.infolist():
                 name = info.filename
                 if info.is_dir() or name == "AndroidManifest.xml" or name.endswith(".dex"):
                     continue
-                if name.lower().endswith(KNOWN_MEDIA):
+                if name.startswith(("META-INF/", "assets/dexopt/")) or name.lower().endswith(KNOWN_MEDIA):
                     continue
                 data = z.read(info)[:SAMPLE]
                 if len(data) < 64:
@@ -59,9 +59,9 @@ def scan_apk_entries(path: str, store: EvidenceStore) -> dict:
                 H = byte_entropy(data)
                 if H >= ENTROPY_THRESHOLD:
                     store.add("static", "entropy", f"{name}: high-entropy blob ({H:.2f} bits/byte), no known format",
-                              location=name, points=15, supports="payload_not_observed",
+                              location=name, points=(15 if found["entropy"] == 0 else 5), supports="payload_not_observed",
                               note="Possibly encrypted payload; not recovered. Result cannot be Low.")
-                    found["candidates"] += 1
+                    found["candidates"] += 1; found["entropy"] += 1
     except zipfile.BadZipFile:
         store.add("rule", "failure", "Could not read APK entries for dropper scan", location="dropper")
     return found
