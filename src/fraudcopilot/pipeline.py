@@ -11,11 +11,11 @@ from .apk.extract import extract
 def analyse_text(text: str) -> dict:
     s = EvidenceStore()
     feats = run_stage0(text, s)
-    r = fuse(s, {"fraudcopilot": __version__, "stage": "0"})
+    r = fuse(s, {"fraudcopilot": __version__, "stage": "0"}, checks_completed=bool(feats) or bool(s.all()))
     return {"risk": r.to_dict(), "features": feats, "evidence": s.to_list()}
 
 
-def analyse_apk(path: str, quarantine: str = "quarantine", pre_text: str | None = None) -> dict:
+def analyse_apk(path: str, quarantine: str = "quarantine", pre_text: str | None = None, scorer=None) -> dict:
     s = EvidenceStore()
     if pre_text:
         run_stage0(pre_text, s)           # pre-download evidence feeds the same fusion
@@ -24,5 +24,7 @@ def analyse_apk(path: str, quarantine: str = "quarantine", pre_text: str | None 
     if it.ok:
         scan_apk_entries(it.quarantine_path, s)
         feats = extract(it.quarantine_path, s)
-    r = fuse(s, {"fraudcopilot": __version__, "stage": "0+APK"})
+        if scorer is not None:
+            feats["ml_score"] = scorer.score(it.quarantine_path, s)
+    r = fuse(s, {"fraudcopilot": __version__, "stage": "0+APK"}, checks_completed=bool(it.ok and feats.get("parsed")))
     return {"sha256": it.sha256, "risk": r.to_dict(), "features": feats, "evidence": s.to_list()}

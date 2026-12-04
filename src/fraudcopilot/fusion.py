@@ -22,7 +22,7 @@ class RiskObject:
         return asdict(self)
 
 
-def fuse(store: EvidenceStore, versions: dict | None = None) -> RiskObject:
+def fuse(store: EvidenceStore, versions: dict | None = None, checks_completed: bool = True) -> RiskObject:
     items = store.all()
     scored = [e for e in items if e.points > 0]
     score = min(100.0, sum(e.points * e.confidence for e in scored))
@@ -36,11 +36,14 @@ def fuse(store: EvidenceStore, versions: dict | None = None) -> RiskObject:
     if store.has_support("payload_not_observed"):
         uncertainty.append("A hidden/encrypted payload was not recovered (payload not observed).")
 
+    if store.has_support("ml_flag"):
+        uncertainty.append("The ML model flagged this app (a weak, capped signal that decays on newer apps); verify before installing.")
+
     if score >= HIGH:
         band = "High"
     elif score >= MEDIUM:
         band = "Medium"
-    elif uncertainty or not items:
+    elif uncertainty or not checks_completed:
         band = "Needs Verification"
     else:
         band = "Low-indicators"   # NOT 'safe': only 'few indicators found by these checks'

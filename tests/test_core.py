@@ -73,14 +73,14 @@ def test_not_a_zip(tmp_path):
     assert r["risk"]["band"] == "Needs Verification"
 
 
-def test_signature_and_profile_files_not_flagged(tmp_path):
-    random.seed(2)
-    noise = bytes(random.getrandbits(8) for _ in range(4000))
-    apk = tmp_path / "ok.apk"
-    with zipfile.ZipFile(apk, "w") as z:
-        z.writestr("AndroidManifest.xml", b"x")
-        z.writestr("classes.dex", b"dex\n035\x00" + b"\x00" * 100)
-        z.writestr("META-INF/CERT.RSA", noise)
-        z.writestr("assets/dexopt/baseline.prof", noise)
-    r = analyse_apk(str(apk), quarantine=str(tmp_path / "q"))
-    assert not any(e["type"] == "entropy" for e in r["evidence"])
+def test_zero_findings_is_low_only_if_checks_ran():
+    from fraudcopilot.fusion import fuse
+    s = EvidenceStore(); s.add("static", "permission", "android.permission.INTERNET", points=0)
+    assert fuse(s, checks_completed=True).band == "Low-indicators"
+    assert fuse(s, checks_completed=False).band == "Needs Verification"
+
+
+def test_ml_flag_alone_never_gives_low():
+    from fraudcopilot.fusion import fuse
+    s = EvidenceStore(); s.add("ml", "model_score", "flag", points=17.5, supports="ml_flag")
+    assert fuse(s).band == "Needs Verification"

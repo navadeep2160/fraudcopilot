@@ -73,10 +73,14 @@ def raw_tokens(apk_path: str) -> dict[str, set[str]]:
 
 
 class Vocabulary:
-    def __init__(self, mapping_csv: str | Path):
-        m = pd.read_csv(mapping_csv)
-        self.name_to_col = dict(zip(m.feature_name, m.mapped_name))
-        self.ordered = list(zip(m.mapped_name, m.feature_name.str.split("_").str[0]))
+    def __init__(self, src):
+        """src: path to feature_mapping.csv, or a dict {feature_name: feat_i} (self-contained model files)."""
+        if isinstance(src, dict):
+            self.name_to_col = dict(src)
+        else:
+            m = pd.read_csv(src)
+            self.name_to_col = dict(zip(m.feature_name, m.mapped_name))
+        self.ordered = [(c, n.split("_")[0]) for n, c in self.name_to_col.items()]
 
     def deployable_cols(self, exclude=DEPLOYABLE_EXCLUDE):
         return [c for c, g in self.ordered if g not in exclude]
