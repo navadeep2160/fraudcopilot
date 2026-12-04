@@ -60,13 +60,25 @@ def resample(y, ratio, rng):
     idx = np.concatenate([pos, neg]); rng.shuffle(idx); return idx
 
 
-def load(root: Path, version: str, year: int, split: str | None = None):
+def feature_columns(root: Path, version: str, first_year: int, exclude_groups=()):
+    """All feat_* columns, minus any feature group (e.g. URLDomainList) listed in exclude_groups."""
+    f = sorted((root / version / str(first_year)).glob("*.parquet"))[0]
+    cols = [c for c in pq.ParquetFile(f).schema.names if c.startswith("feat_")]
+    if exclude_groups:
+        mp = pd.read_csv(root / version / "feature_mapping.csv")
+        mp["group"] = mp["feature_name"].str.split("_").str[0]
+        drop = set(mp.loc[mp.group.isin(exclude_groups), "mapped_name"])
+        cols = [c for c in cols if c not in drop]
+    return cols
+
+
+def load(root: Path, version: str, year: int, split: str | None = None, keep=None, extra=False):
     d = root / version / str(year)
     files = sorted(f for f in d.glob("*.parquet") if split is None or split in f.name.lower())
-    dfs = [pd.read_parquet(f) for f in files]
-    df = pd.concat(dfs, ignore_index=True)
-    fcols = [c for c in df.columns if c.startswith("feat_")]
-    return df[fcols].to_numpy(dtype=np.int8), df["label"].to_numpy(dtype=int)
+    df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    fcols = keep or [c for c in df.columns if c.startswith("feat_")]
+    X, y = df[fcols].to_numpy(dtype=np.int8), df["label"].to_numpy(dtype=int)
+    return (X, y, df["family"].to_numpy()) if extra else (X, y)
 
 
 def make_models(quick: bool, seed: int):
@@ -85,6 +97,7 @@ def main(argv=None):
     ap.add_argument("--models", nargs="+", default=["LR", "RF", "GB"])
     ap.add_argument("--ratio", type=float, default=0.10)
     ap.add_argument("--min-malware", type=int, default=200)
+    ap.add_argument("--exclude-groups", nargs="*", default=[], help="feature groups to drop, e.g. URLDomainList ActivityList")
     ap.add_argument("--quick", action="store_true", help="subsample training data; fast sanity run")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default="reports/lamda_baseline_results.csv")
@@ -93,11 +106,13 @@ def main(argv=None):
     root = Path(a.root)
 
     # --- data
-    parts = [load(root, a.version, y, "train") for y in a.train_years]
+    keep = feature_columns(root, a.version, a.train_years[0], a.exclude_groups)
+    print(f"features used: {len(keep)}" + (f" (dropped groups: {a.exclude_groups})" if a.exclude_groups else ""))
+    parts = [load(root, a.version, y, "train", keep) for y in a.train_years]
     Xtr, ytr = np.vstack([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
     if a.quick and len(ytr) > 40000:
         s = rng.choice(len(ytr), 40000, replace=False); Xtr, ytr = Xtr[s], ytr[s]
-    hold = [load(root, a.version, y, "test") for y in a.train_years]      # same period, unseen rows
+    hold = [load(root, a.version, y, "test", keep) for y in a.train_years]      # same period, unseen rows
     Xh, yh = np.vstack([p[0] for p in hold]), np.concatenate([p[1] for p in hold])
     i = resample(yh, a.ratio, rng); Xh, yh = Xh[i], yh[i]
     half = len(yh) // 2; perm = rng.permutation(len(yh))
@@ -107,7 +122,7 @@ def main(argv=None):
     tests = {"IID(" + "-".join(map(str, a.train_years)) + ")": (Xh[iid_i], yh[iid_i])}
     years = sorted(int(p.name) for p in (root / a.version).iterdir() if p.is_dir() and p.name.isdigit())
     for y in (y for y in years if y > max(a.train_years)):
-        X, yy = load(root, a.version, y)
+        X, yy = load(root, a.version, y, None, keep)
         if yy.sum() < a.min_malware:
             print(f"skip {y}: only {int(yy.sum())} malware (< {a.min_malware})"); continue
         j = resample(yy, a.ratio, rng); tests[str(y)] = (X[j], yy[j])
@@ -133,7 +148,8 @@ def main(argv=None):
                              f1_fixed=f1_score(y, pred, zero_division=0), ece=ece(y, p), brier=brier_score_loss(y, p)))
     res = pd.DataFrame(rows)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True); res.to_csv(a.out, index=False)
-    Path("models").mkdir(exist_ok=True); joblib.dump(cals, "models/lamda_baseline.pkl")
+    Path("models").mkdir(exist_ok=True); pkl = f"models/{Path(a.out).stem}.pkl"
+    joblib.dump({"models": cals, "fcols": keep, "args": vars(a)}, pkl)
 
     later = [t for t in tests if not t.startswith("IID")]
     print("\n=== F1 at the fixed 1%-FPR threshold (rows: test year) ===")
@@ -146,8 +162,10 @@ def main(argv=None):
     for name in a.models:
         f = [res[(res.model == name) & (res.test == t)].f1_fixed.iloc[0] for t in later]
         print(f"{name}: AUT_F1 = {aut(f):.3f}" if f else f"{name}: no later years")
-    print(f"\nsaved {a.out} and models/lamda_baseline.pkl")
+    print(f"\nsaved {a.out} and {pkl}")
 
 
 if __name__ == "__main__":
-    main()
+    # re-import so pickled classes live in the package module, not __main__ (lets other scripts reload the model)
+    from fraudcopilot.train.baseline_lamda import main as _main
+    _main()
