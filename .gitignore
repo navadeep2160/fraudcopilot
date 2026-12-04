@@ -1,0 +1,14 @@
+# NEVER commit malware, samples or datasets
+*.apk
+*.dex
+*.bin
+quarantine/*
+!quarantine/.gitkeep
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+models/*.pkl
+__pycache__/
+.venv/
+*.pyc

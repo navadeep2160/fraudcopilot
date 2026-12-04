@@ -1,0 +1,9 @@
+androguard>=4.1
+scikit-learn
+xgboost
+lightgbm
+shap
+pandas
+numpy
+tldextract
+pytest
