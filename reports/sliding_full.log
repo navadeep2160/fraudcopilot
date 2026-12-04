@@ -2,3 +2,60 @@ nohup: ignoring input
 features: 925 | years: [2013, 2014, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
 skip test year 2025: only 23 malware
 seed 0 | static     | RF | 36s
+seed 0 | static     | GB | 142s
+seed 0 | sliding    | RF | 34s
+seed 0 | sliding    | GB | 369s
+seed 0 | cumulative | RF | 45s
+seed 0 | cumulative | GB | 161s
+seed 1 | static     | RF | 35s
+seed 1 | static     | GB | 143s
+seed 1 | sliding    | RF | 36s
+seed 1 | sliding    | GB | 132s
+seed 1 | cumulative | RF | 44s
+seed 1 | cumulative | GB | 184s
+seed 2 | static     | RF | 35s
+seed 2 | static     | GB | 217s
+seed 2 | sliding    | RF | 34s
+seed 2 | sliding    | GB | 126s
+seed 2 | cumulative | RF | 39s
+seed 2 | cumulative | GB | 168s
+
+=== F1 at fixed threshold (mean over seeds) ===
+year               2016   2017   2018   2019   2020   2021   2022   2023   2024
+model policy                                                                   
+GB    cumulative  0.584  0.388  0.687  0.757  0.862  0.905  0.858  0.771  0.670
+      sliding     0.589  0.430  0.746  0.770  0.906  0.929  0.928  0.828  0.752
+      static      0.602  0.277  0.123  0.481  0.445  0.296  0.384  0.245  0.042
+RF    cumulative  0.605  0.300  0.702  0.741  0.853  0.897  0.853  0.777  0.673
+      sliding     0.600  0.339  0.779  0.723  0.903  0.917  0.927  0.832  0.753
+      static      0.615  0.025  0.039  0.452  0.362  0.199  0.307  0.145  0.013
+
+=== TPR / detection rate (mean) ===
+year               2016   2017   2018   2019   2020   2021   2022   2023   2024
+model policy                                                                   
+GB    cumulative  0.527  0.259  0.585  0.642  0.785  0.857  0.770  0.637  0.516
+      sliding     0.528  0.302  0.702  0.686  0.869  0.902  0.913  0.734  0.633
+      static      0.554  0.190  0.073  0.361  0.309  0.180  0.240  0.141  0.021
+RF    cumulative  0.450  0.178  0.568  0.611  0.767  0.845  0.761  0.647  0.518
+      sliding     0.447  0.206  0.680  0.626  0.868  0.884  0.904  0.741  0.636
+      static      0.462  0.013  0.020  0.297  0.227  0.115  0.183  0.078  0.006
+
+=== FPR / false alarms (mean, target 0.01) ===
+year               2016   2017   2018   2019   2020   2021   2022   2023   2024
+model policy                                                                   
+GB    cumulative  0.031  0.009  0.013  0.006  0.004  0.004  0.003  0.002  0.003
+      sliding     0.029  0.011  0.020  0.010  0.005  0.004  0.006  0.004  0.006
+      static      0.032  0.020  0.013  0.016  0.009  0.004  0.001  0.001  0.000
+RF    cumulative  0.004  0.001  0.005  0.004  0.004  0.004  0.003  0.002  0.003
+      sliding     0.004  0.001  0.007  0.012  0.006  0.005  0.005  0.004  0.006
+      static      0.004  0.001  0.001  0.002  0.001  0.001  0.000  0.000  0.000
+
+=== AUT of F1 across test years: mean ± std over seeds ===
+GB  cumulative AUT_F1 = 0.732 ± 0.004   (n_seeds=3)
+GB  sliding    AUT_F1 = 0.776 ± 0.003   (n_seeds=3)
+GB  static     AUT_F1 = 0.322 ± 0.003   (n_seeds=3)
+RF  cumulative AUT_F1 = 0.720 ± 0.007   (n_seeds=3)
+RF  sliding    AUT_F1 = 0.762 ± 0.003   (n_seeds=3)
+RF  static     AUT_F1 = 0.230 ± 0.024   (n_seeds=3)
+
+saved reports/sliding_full.csv
