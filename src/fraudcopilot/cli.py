@@ -12,7 +12,21 @@ def main():
     b.add_argument("--message", help="optional message/link that delivered the APK")
     b.add_argument("--model-pkl", help="trained model (adds a capped ML score as evidence)")
     b.add_argument("--model", default="GB"); b.add_argument("--lamda-root", default="data/raw/lamda/LAMDA")
+    c = sub.add_parser("investigate", help="Full reverse-engineering investigation (JADX + Apktool + code-level rules); writes a package + report.md")
+    c.add_argument("path"); c.add_argument("--out", default="reports/investigations"); c.add_argument("--model-pkl"); c.add_argument("--model", default="GB")
+    c.add_argument("--lamda-root", default="data/raw/lamda/LAMDA"); c.add_argument("--no-jadx", action="store_true"); c.add_argument("--no-apktool", action="store_true")
+    c.add_argument("--keep-workspace", action="store_true")
     args = ap.parse_args()
+    if args.cmd == "investigate":
+        from .re.investigate import investigate
+        scorer = None
+        if args.model_pkl:
+            from .apk.ml_score import MLScorer
+            scorer = MLScorer(args.model_pkl, args.lamda_root, model=args.model)
+        res = investigate(args.path, out_root=args.out, scorer=scorer, use_jadx=not args.no_jadx, use_apktool=not args.no_apktool, keep_workspace=args.keep_workspace)
+        print(f"{res['risk']['band']} (score {res['risk']['score']}) | tools: " + ", ".join(f"{t['tool']}={'ok' if t['ok'] else 'FAILED'} ({t['seconds']}s)" for t in res["tool_runs"]))
+        print(f"package: {res['package_dir']}  ->  open report.md")
+        return
     if args.cmd == "text":
         out = analyse_text(args.text)
     else:
