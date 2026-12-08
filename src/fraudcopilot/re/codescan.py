@@ -26,7 +26,7 @@ BEHAVIORS = {
 # (chain id, required behaviours in one class, points, plain-language meaning, claim supported)
 CHAINS = [
     ("otp_exfiltration", {"sms_read", "network"}, 20, "reads incoming SMS and has network access in the same class", "otp_interception"),
-    ("sms_read_and_send", {"sms_read", "sms_send"}, 0, "reads and sends SMS in the same class (normal for messaging apps; no forwarding shown)", "sms_read_and_send"),
+    ("sms_read_and_send", {"sms_read", "sms_send"}, 0, "accesses the SMS store and sends SMS in the same class (normal for messaging apps; no forwarding shown)", "sms_read_and_send"),
     ("sms_suppression", {"sms_read", "sms_abort"}, 25, "reads incoming SMS and aborts the broadcast, hiding it from the user", "sms_suppression"),
     ("overlay_credential_theft", {"accessibility", "overlay"}, 25, "accessibility service and screen overlay in the same class", "overlay_attack"),
     ("notification_exfiltration", {"notification_listener", "network"}, 15, "reads notifications and has network access in the same class", "notification_access"),
