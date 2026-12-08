@@ -8,7 +8,7 @@ from .. import __version__
 from ..evidence import EvidenceStore
 from ..fusion import fuse
 from ..pipeline import run_apk_stages
-from . import tools, codescan
+from . import tools, codescan, iocs
 
 CODE_POINT_CAP = 60.0
 ANS = "{http://schemas.android.com/apk/res/android}"
@@ -100,6 +100,12 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
                 p = min(pts, budget); budget -= p
                 store.add("static", "rule_hit", f"{cid}: class {f} {meaning}", location=f"{f}:{hh[0].line}", points=p, supports=claim,
                           note="Co-occurrence in one first-party class; a sensitive API alone is not proof of intent. Review the code slice.")
+    if it.ok:
+        try:
+            for url, where in iocs.find_iocs(it.quarantine_path):
+                store.add("static", "url", f"connects to or mentions {url}", location=where, points=0, note="Presence is not proof of abuse.")
+        except Exception as e:
+            store.add("rule", "failure", f"URL extraction failed: {type(e).__name__}", location="iocs")
     r = fuse(store, {"fraudcopilot": __version__, "stage": "reverse-engineering", "tools": [x.to_dict() for x in runs]},
              checks_completed=bool(it.ok and feats.get("parsed") and scan is not None))
 
@@ -143,6 +149,9 @@ def render_report(p: dict) -> str:
         L += ["", "## Behaviour chains and code slices", ""]
         for s in p["code_slices"]:
             L += [f"### {s['chain']} - `{s['file']}:{s['line']}` ({s['behavior']})", "", "```", s["code"], "```", ""]
+    L += ["", "## Identity and connections", ""]
+    L += [f"- Certificate: {c['subject']} | SHA-256 `{c['sha256']}`" for c in m.get("certificates", [])]
+    L += [f"- {e['value']}  (`{e['location']}`)" for e in p["evidence"] if e["type"] == "url"]
     perms = m.get("permissions", [])
     L += ["", "## Manifest", "", f"- Permissions ({len(perms)}): " + ", ".join(x.replace('android.permission.', '') for x in perms[:40]),
           f"- Components: " + ", ".join(f"{k} {len(v)}" for k, v in m.get("components", {}).items()),

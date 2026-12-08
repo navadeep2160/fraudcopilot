@@ -124,3 +124,16 @@ def slice_lines(root: Path, kind: str, rel: str, line: int, ctx: int = 4) -> str
         return ""
     a, b = max(0, line - 1 - ctx), min(len(lines), line + ctx)
     return "\n".join(f"{n+1:5d}  {lines[n]}" for n in range(a, b))
+
+
+# --- India banking-fraud rule pack ---
+BEHAVIORS.update({"vpn": [r"extends VpnService", r"VpnService\.prepare\("],
+                  "firebase_db": [r"FirebaseDatabase\.getInstance\(", r"firebaseio\.com"],
+                  "call_forward": [r'"\*{1,2}21\*']})
+CHAINS.extend([
+    ("sms_to_firebase", {"sms_read", "firebase_db"}, 20, "accesses SMS and uses a Firebase database in the same class", "otp_interception"),
+    ("vpn_with_installer", {"vpn", "install_packages"}, 20, "runs a VPN and installs packages in the same class", "defense_evasion"),
+    ("decrypt_and_install", {"crypto", "install_packages"}, 20, "uses decryption APIs and installs packages in the same class", "dropper_loader"),
+    ("call_forwarding_code", {"call_forward"}, 15, "contains a call-forwarding dial code", "call_forwarding"),
+])
+_COMPILED = {k: re.compile("|".join(v)) for k, v in BEHAVIORS.items()}

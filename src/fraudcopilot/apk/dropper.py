@@ -16,7 +16,8 @@ KNOWN_MEDIA = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp3", ".ogg", ".mp4",
                ".txt", ".json", ".so", ".kotlin_module", ".version", ".properties", ".prof", ".profm", ".rsa", ".dsa", ".ec", ".sf", ".mf")
 KNOWN_MAGICS = (b"\x1f\x8b", b"\x28\xb5\x2f\xfd", b"\xfd7zXZ\x00", b"BZh", b"7z\xbc\xaf\x27\x1c", b"\x89PNG", b"\xff\xd8\xff", b"GIF8",
                 b"OggS", b"ID3", b"wOFF", b"wOF2", b"OTTO", b"\x00\x01\x00\x00", b"SQLite format 3\x00", b"\xc6\x1f\xbc\x03", b"%PDF")
-LOADER_CLASSES = {"Ldalvik/system/DexClassLoader;", "Ldalvik/system/InMemoryDexClassLoader;"}
+LOADER_CLASSES = {"Ldalvik/system/DexClassLoader;", "Ldalvik/system/InMemoryDexClassLoader;",
+                  "Landroid/content/pm/PackageInstaller;", "Landroid/content/pm/PackageInstaller$Session;"}
 ENTROPY_THRESHOLD = 7.0      # bits/byte, TO TUNE on benign apps
 SAMPLE = 1024 * 1024
 MAX_INNER_ZIP = 32 * 1024 * 1024
@@ -88,7 +89,7 @@ def scan_apk_entries(path: str, store: EvidenceStore) -> dict:
             loader = uses_dynamic_loading(z)
             found["dynamic_loading"] = loader
             if loader:
-                store.add("static", "api", "App references a runtime code loader (DexClassLoader / InMemoryDexClassLoader)", location="dex",
+                store.add("static", "api", "App references a code loader or package installer", location="dex",
                           points=0, supports="dynamic_code_loading", note="Common in legitimate apps; only matters together with a hidden payload.")
             blobs = []
             for info in z.infolist():
@@ -137,12 +138,12 @@ def scan_apk_entries(path: str, store: EvidenceStore) -> dict:
             if blobs:
                 names = ", ".join(f"{n} ({h:.1f})" for n, h in blobs[:3]) + (f" +{len(blobs)-3} more" if len(blobs) > 3 else "")
                 if loader:
-                    store.add("static", "entropy", f"{len(blobs)} high-entropy file(s) of unknown format AND the app can load code at runtime: {names}",
+                    store.add("static", "entropy", f"{len(blobs)} high-entropy file(s) of unknown format AND the app can load code or install packages: {names}",
                               location=blobs[0][0], points=pts(20), supports="payload_not_observed",
                               note="Possible encrypted payload that was not recovered. Result cannot be Low.")
                 else:
                     store.add("static", "entropy", f"{len(blobs)} high-entropy file(s) of unknown format (likely compressed data): {names}",
-                              location=blobs[0][0], points=0, note="No runtime code loader found, so this is informational only.")
+                              location=blobs[0][0], points=0, note="No code loader or installer found, so this is informational only.")
     except zipfile.BadZipFile:
         store.add("rule", "failure", "Could not read APK entries for dropper scan", location="dropper")
     return found
