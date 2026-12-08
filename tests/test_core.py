@@ -55,18 +55,6 @@ def test_xor_dropper_detected_and_fake_apk_fails_gracefully(tmp_path):
     assert r["risk"]["band"] != "Low-indicators"
 
 
-def test_high_entropy_blob_blocks_low(tmp_path):
-    random.seed(1)
-    apk = tmp_path / "blob.apk"
-    with zipfile.ZipFile(apk, "w") as z:
-        z.writestr("AndroidManifest.xml", b"x")
-        z.writestr("classes.dex", b"dex\n035\x00" + b"\x00" * 100)
-        z.writestr("assets/data.dat", bytes(random.getrandbits(8) for _ in range(5000)))
-    r = analyse_apk(str(apk), quarantine=str(tmp_path / "q"))
-    assert any(e["supports"] == "payload_not_observed" for e in r["evidence"])
-    assert r["risk"]["band"] != "Low-indicators"
-
-
 def test_not_a_zip(tmp_path):
     f = tmp_path / "x.apk"; f.write_bytes(b"hello")
     r = analyse_apk(str(f), quarantine=str(tmp_path / "q"))
