@@ -1,6 +1,7 @@
 """Check an SMS or chat message against known scam patterns. A fixed-rule first version: it explains why, and never calls a message safe.
 Strong signals mean the text matches a recognised scam pattern. Soft signals are common in real messages too."""
 import re, unicodedata
+from urllib.parse import urlsplit
 from . import upi, urlcheck
 
 ZERO_WIDTH = re.compile("[\u200b-\u200f\u2060\ufeff]")
@@ -63,6 +64,16 @@ def check(message: str, registry_path=urlcheck.REGISTRY) -> dict:
         for f in r["findings"]:
             if f["severity"] == "warning":
                 findings.append(_f("soft", "link_" + f["code"], "Link: " + f["text"], u))
+    for org, rec in urlcheck.load_registry(registry_path).items():
+        if urls and re.search(r"\b" + re.escape(org) + r"\b", text, re.I):
+            official = [d.lower() for d in rec.get("domains", [])]
+            for u in urls:
+                host = (urlsplit(u if "://" in u else "http://" + u).hostname or "").lower()
+                if any(host == d or host.endswith("." + d) for d in official):
+                    continue
+                if org.lower().replace(" ", "") in host.replace("-", "").replace(".", ""):
+                    continue
+                findings.append(_f("soft", "brand_link_mismatch", f"Mentions {org} but the link goes to {host}, which is not a registered {org} domain", u))
     if urls and APK_WORD.search(text) and not any(f["code"] == "apk_link" for f in findings):
         findings.append(_f("soft", "install_request", "Asks you to download or install an app", APK_WORD.search(text).group()))
     pays = []

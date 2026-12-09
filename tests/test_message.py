@@ -37,3 +37,13 @@ def test_soft_signals_and_hidden_text():
 def test_upi_link_inside_message():
     r = run("Collect cashback: upi://pay?pa=a@bank&pn=Refund&am=5")
     assert r["payments"] and r["status"] in ("CHECK_CAREFULLY", "MATCHES_SCAM_PATTERNS")
+
+def test_registered_brand_with_other_link(tmp_path):
+    import json
+    p = tmp_path / "o.json"
+    p.write_text(json.dumps({"organisations": {"DemoBank": {"domains": ["demobank.example"], "source": "test"}}}))
+    bad = message.check("DemoBank: verify your account at http://secure-pay.example.net/login", str(p))
+    assert "brand_link_mismatch" in codes(bad)
+    good = message.check("DemoBank: see https://www.demobank.example/offers", str(p))
+    assert "brand_link_mismatch" not in codes(good)
+    assert "brand_link_mismatch" not in codes(message.check("DemoBank: Rs 500 debited from your account.", str(p)))
