@@ -7,6 +7,7 @@ def find_iocs(path, limit=30):
     seen = {}
     with zipfile.ZipFile(path) as z:
         for i in z.infolist():
+            i.flag_bits &= ~0x1
             n = i.filename
             if i.file_size > 20_000_000 or not (n.endswith(".dex") or n == "resources.arsc" or n.startswith("assets/")):
                 continue
