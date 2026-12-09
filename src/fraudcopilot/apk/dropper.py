@@ -24,6 +24,16 @@ MAX_INNER_ZIP = 32 * 1024 * 1024
 POINT_CAP = 60.0
 
 
+def clear_encrypted_flags(z: zipfile.ZipFile) -> list:
+    """Some malware marks ZIP entries as encrypted although they are readable, which breaks analysis tools. Clear the flag and report it."""
+    bad = []
+    for i in z.infolist():
+        if i.flag_bits & 0x1:
+            i.flag_bits &= ~0x1
+            bad.append(i.filename)
+    return bad
+
+
 def byte_entropy(data: bytes) -> float:
     if not data:
         return 0.0
@@ -86,6 +96,11 @@ def scan_apk_entries(path: str, store: EvidenceStore) -> dict:
 
     try:
         with zipfile.ZipFile(path) as z:
+            tampered = clear_encrypted_flags(z)
+            if tampered:
+                store.add("static", "dropper", f"{len(tampered)} ZIP entries are flagged encrypted but readable: archive structure altered to hinder analysis",
+                          location=tampered[0], points=pts(20), supports="anti_analysis",
+                          note="No normal APK does this. Typical of droppers that break analysis tools.")
             loader = uses_dynamic_loading(z)
             found["dynamic_loading"] = loader
             if loader:

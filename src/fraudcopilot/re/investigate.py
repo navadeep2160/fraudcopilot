@@ -47,6 +47,7 @@ def assets_inventory(apk_path: str, limit: int = 60) -> list:
     rows = []
     with zipfile.ZipFile(apk_path) as z:
         for i in z.infolist():
+            i.flag_bits &= ~0x1
             if i.is_dir() or i.filename.endswith(".dex") or i.filename == "AndroidManifest.xml":
                 continue
             head = z.open(i).read(65536) if i.file_size else b""
