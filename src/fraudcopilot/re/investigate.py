@@ -8,7 +8,7 @@ from .. import __version__
 from ..evidence import EvidenceStore
 from ..fusion import fuse
 from ..pipeline import run_apk_stages
-from . import tools, codescan, iocs
+from . import tools, codescan, iocs, identity
 
 CODE_POINT_CAP = 60.0
 ANS = "{http://schemas.android.com/apk/res/android}"
@@ -92,6 +92,11 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
             assets = assets_inventory(it.quarantine_path)
         except Exception as e:
             store.add("rule", "failure", f"Asset inventory failed: {type(e).__name__}", location="assets")
+        try:
+            for ev in identity.check(manifest):
+                store.add("static", "rule_hit", ev["value"], location="identity", points=ev["points"], supports=ev["supports"], note=ev["note"])
+        except Exception as e:
+            store.add("rule", "failure", "Identity check failed: " + type(e).__name__, location="identity")
         tool_apk = it.quarantine_path
         try:
             tool_apk = repaired_copy(it.quarantine_path, wdir / "repaired.apk")
@@ -173,7 +178,7 @@ def render_report(p: dict) -> str:
             L += [f"### {s['chain']} - `{s['file']}:{s['line']}` ({s['behavior']})", "", "```", s["code"], "```", ""]
     L += ["", "## Identity and connections", ""]
     L += [f"- Certificate: {c['subject']} | SHA-256 `{c['sha256']}`" for c in m.get("certificates", [])]
-    L += [f"- {e['value']}  (`{e['location']}`)" for e in p["evidence"] if e["type"] == "url"]
+    L += [f"- {e['value']}  (`{e['location']}`)" for e in p["evidence"] if e["type"] == "url" or e["location"] == "identity"]
     perms = m.get("permissions", [])
     L += ["", "## Manifest", "", f"- Permissions ({len(perms)}): " + ", ".join(x.replace('android.permission.', '') for x in perms[:40]),
           f"- Components: " + ", ".join(f"{k} {len(v)}" for k, v in m.get("components", {}).items()),
