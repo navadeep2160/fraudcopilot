@@ -1,0 +1,304 @@
+{
+  "note": "Indicators copied exactly from the cited reports. Hashes lower-cased.",
+  "indicators": [
+    {
+      "type": "sha256",
+      "value": "64e44b35eb9f8ad8c3ec0778407b79af11d0776b12b75f9f6e500a38464cef13",
+      "context": "Sample A dropper, stage 1",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-001"
+    },
+    {
+      "type": "sha256",
+      "value": "a14032b9885e6f56f45b7a70980d5caa962464eece6906c8c272ffcd53e79a0f",
+      "context": "Sample A stage 2, decrypted DEX",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-002"
+    },
+    {
+      "type": "sha256",
+      "value": "420dcde32f056d72a6428ee28ee36cb7b44d7c19488c32a7550ce66331f3929e",
+      "context": "Sample A stage 3, banking trojan",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-003"
+    },
+    {
+      "type": "sha256",
+      "value": "9c5ff7c232cb878fdefd963171f3cdb13cc8a1c6ecfa1fdae4cfba63e7642a5a",
+      "context": "Sample B dropper",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-004"
+    },
+    {
+      "type": "sha256",
+      "value": "b01a333d081e7e80875fb308c618f2a42f8ef57ee0734479e61d1f23144cfb7e",
+      "context": "Sample B loader, decrypted DEX",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-005"
+    },
+    {
+      "type": "sha256",
+      "value": "933a1c6aa7da937181643bb74526841c9b7a0b5021437667a112034676566bdd",
+      "context": "Sample B banking trojan",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-006"
+    },
+    {
+      "type": "sha256",
+      "value": "f2f810dc7ed753c5f577de333f88e2468537b845c757c28e9099def7016fa5ec",
+      "context": "Third dropper build",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-007"
+    },
+    {
+      "type": "package",
+      "value": "org.novaad.stoneyz",
+      "context": "Sample A dropper package",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-008"
+    },
+    {
+      "type": "package",
+      "value": "net.stonefc.softtpn",
+      "context": "Sample A banking trojan package",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-009"
+    },
+    {
+      "type": "package",
+      "value": "io.quickapps.lab",
+      "context": "Sample B dropper package",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-010"
+    },
+    {
+      "type": "package",
+      "value": "com.obdevmrszropn.vdevopnabhioncbhp.phonecallui",
+      "context": "Sample B banking trojan package",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-011"
+    },
+    {
+      "type": "package",
+      "value": "net.forgehg.ambervil",
+      "context": "Third dropper build package",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-012"
+    },
+    {
+      "type": "cert_sha256",
+      "value": "6215f00baa4bf18bab5792fc796bfc5555917240f14f7c7e672d956888d75c96",
+      "context": "Certificate CN=editor signing Sample A stages 1 and 3",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-013"
+    },
+    {
+      "type": "string",
+      "value": "raw.githubusercontent.com/shivanisharma35745/",
+      "context": "GitHub account hosting the campaign's config files",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-014"
+    },
+    {
+      "type": "string",
+      "value": "bhdoepmnbhfredgt",
+      "context": "Firebase project for Sample A",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-015"
+    },
+    {
+      "type": "string",
+      "value": "mpolkmondho",
+      "context": "Firebase project for Sample B",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-016"
+    },
+    {
+      "type": "string",
+      "value": "nombhopmeenp",
+      "context": "Firebase project of another build in the same campaign",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-017"
+    },
+    {
+      "type": "string",
+      "value": "nodebgopnbvg",
+      "context": "Firebase project of another build in the same campaign",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-018"
+    },
+    {
+      "type": "string",
+      "value": "nonumbhopkhredg",
+      "context": "Firebase project of another build in the same campaign",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-019"
+    },
+    {
+      "type": "string",
+      "value": "evgopnbredswop",
+      "context": "Firebase project of another build in the same campaign",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-020"
+    },
+    {
+      "type": "string",
+      "value": "vbhomntronm",
+      "context": "Firebase project of another build in the same campaign",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-021"
+    },
+    {
+      "type": "string",
+      "value": "onbhopmnhkop",
+      "context": "Firebase project of another build in the same campaign",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-022"
+    },
+    {
+      "type": "string",
+      "value": "doompsdeadonbh",
+      "context": "Firebase project of another build in the same campaign",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-023"
+    },
+    {
+      "type": "string",
+      "value": "ondevgopmbhrtup",
+      "context": "Firebase project of another build in the same campaign",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-024"
+    },
+    {
+      "type": "string",
+      "value": "vhdopencdser",
+      "context": "Firebase project of another build in the same campaign",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-025"
+    },
+    {
+      "type": "asset_name",
+      "value": "x3P0bJwo1irI",
+      "context": "Encrypted stage 2 asset name in the Sample A dropper",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-026"
+    },
+    {
+      "type": "asset_name",
+      "value": "puIgoOOTED0dCJcq9zAXn6p9mxApYMh2MC9nkSjL6ynHHg",
+      "context": "Asset name listed as a behavioural indicator",
+      "source": "CLOUDSEK-CARD",
+      "id": "IOC-027"
+    },
+    {
+      "type": "package",
+      "value": "com.secure.android.manager",
+      "context": "Stage 1 dropper",
+      "source": "CLOUDSEK-PARTY",
+      "id": "IOC-028"
+    },
+    {
+      "type": "package",
+      "value": "com.userdb.customer",
+      "context": "Stage 2 SMS stealer",
+      "source": "CLOUDSEK-PARTY",
+      "id": "IOC-029"
+    },
+    {
+      "type": "sha256",
+      "value": "66b51246f648a25aca8150d82900e37568dc67712ea4341afb7929638368acd7",
+      "context": "Bank-branded credit-card APK, stage 1 dropper",
+      "source": "CLOUDSEK-PARTY",
+      "id": "IOC-030"
+    },
+    {
+      "type": "sha256",
+      "value": "5fcd3ff3c0a07651041eb79bd8b04aee37d6848f6b77bbad567b6fa9852215ff",
+      "context": "com.userdb.customer payload",
+      "source": "CLOUDSEK-PARTY",
+      "id": "IOC-031"
+    },
+    {
+      "type": "cert_sha1",
+      "value": "927ca44949d7788aa86f9d7f04d7fdacecd1dfb9",
+      "context": "Certificate CN=editor signing both stages",
+      "source": "CLOUDSEK-PARTY",
+      "id": "IOC-032"
+    },
+    {
+      "type": "package_prefix",
+      "value": "com.apkshield.installer.",
+      "context": "Outer installer family (APK Shield)",
+      "source": "CLOUDSEK-MRROBOT",
+      "id": "IOC-033"
+    },
+    {
+      "type": "component",
+      "value": "ApkShieldVpnService",
+      "context": "Local VPN service bundled in the dropper",
+      "source": "CLOUDSEK-MRROBOT",
+      "id": "IOC-034"
+    },
+    {
+      "type": "sha256",
+      "value": "8b8e44431aff7fcf38f67ac30d4c63250e51117861635a8510ea1c897df49488",
+      "context": "Example builder output (bank lure)",
+      "source": "CLOUDSEK-MRROBOT",
+      "id": "IOC-035"
+    },
+    {
+      "type": "cert_sha256",
+      "value": "fde290df3f3575e8359044d5489e67ff189132b9d73f4ff90cf33d297eb65a4f",
+      "context": "Operator console certificate (CN=MrRobot)",
+      "source": "CLOUDSEK-MRROBOT",
+      "id": "IOC-036"
+    },
+    {
+      "type": "cert_sha256",
+      "value": "ccd0bb059c9da0afb433effebc3c9ed76751569f5abcd1b34d7fc3dab87fd74b",
+      "context": "Victim dropper certificate",
+      "source": "CLOUDSEK-MRROBOT",
+      "note": "The report warns that every build gets a throwaway certificate, so a certificate match covers only this one build.",
+      "id": "IOC-037"
+    },
+    {
+      "type": "package",
+      "value": "com.godz.myapplication",
+      "context": "Operator console app (stock Android Studio package name)",
+      "source": "CLOUDSEK-MRROBOT",
+      "weak": true,
+      "note": "A default-style package name; weak on its own.",
+      "id": "IOC-038"
+    },
+    {
+      "type": "string",
+      "value": "baccha-a07d9-default-rtdb",
+      "context": "Firebase database shared by one affiliate's whole catalogue",
+      "source": "CLOUDSEK-MRROBOT",
+      "id": "IOC-039"
+    },
+    {
+      "type": "string",
+      "value": "AIzaSyAWx5U6Jxp-UaIALR4TDHVQPQTkltH03yE",
+      "context": "Firebase API key embedded in the trojans",
+      "source": "CLOUDSEK-MRROBOT",
+      "id": "IOC-040"
+    },
+    {
+      "type": "string",
+      "value": "824350586695:android:c02716d6605191a80efe62",
+      "context": "Firebase app ID embedded in the trojans",
+      "source": "CLOUDSEK-MRROBOT",
+      "id": "IOC-041"
+    },
+    {
+      "type": "asset_name",
+      "value": "target_pkg.txt",
+      "context": "Names the randomised package the inner trojan installs as, beside the encrypted payload",
+      "source": "CLOUDSEK-MRROBOT",
+      "weak": true,
+      "note": "A generic file name; weak on its own.",
+      "id": "IOC-042"
+    }
+  ]
+}

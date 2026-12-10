@@ -1,0 +1,405 @@
+{
+  "otp_interception": {
+    "title": "SMS and one-time-password interception",
+    "status": "report-backed",
+    "plain": "The app reads incoming SMS and sends them off the device, which gives an attacker the one-time passwords banks send.",
+    "attack": [
+      {
+        "id": "T1636.004",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Stage 3 trojan dumps the SMS inbox and uploads every new SMS to Firebase."
+      },
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "Hidden SMS stealer forwards every bank OTP and uploads the inbox."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "A high-priority SMS receiver captures incoming texts and exfiltrates them."
+      }
+    ]
+  },
+  "call_forwarding": {
+    "title": "Call forwarding with a dial code",
+    "status": "report-backed",
+    "plain": "A *21* dial code silently diverts incoming calls, so a bank's verification call reaches the attacker.",
+    "attack": [
+      {
+        "id": "T1616",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Trojan dials *21*<number># or **21* on the chosen SIM slot."
+      },
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "Stealer sets call forwarding with **21*<number>#."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "Unconditional call forwarding via *21* to defeat phone-based 2FA; active on 58% of one affiliate's victims."
+      }
+    ]
+  },
+  "anti_analysis": {
+    "title": "Archive altered to break analysis tools",
+    "status": "report-backed",
+    "plain": "ZIP entries are marked encrypted although they are readable, which breaks common unpackers while the app still installs normally.",
+    "attack": [
+      {
+        "id": "T1406",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Dropper flags ZIP entries as encrypted and carries a malformed manifest size field, breaking common analysis tools."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "Builder dropper uses the fake ZIP-encryption trick: entries claim encryption but have no real password."
+      }
+    ]
+  },
+  "embedded_payload": {
+    "title": "Second app hidden inside the app",
+    "status": "report-backed",
+    "plain": "The package carries another app or code that is unpacked and installed at run time.",
+    "attack": [
+      {
+        "id": "T1406",
+        "basis": "mapped in the CloudSEK reports"
+      },
+      {
+        "id": "T1407",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "Stage 1 XOR-decrypts a 4.4 MB asset into a second APK and installs it."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "Dropper holds an AES-encrypted second stage of about 2.9 MB in assets/."
+      },
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Stage 1 decrypts an asset with AES-256-CBC and loads it in memory."
+      }
+    ]
+  },
+  "payload_not_observed": {
+    "title": "Encrypted payload that was not recovered",
+    "status": "report-backed",
+    "plain": "A high-entropy file of unknown format sits next to code that can load or install other apps, so a hidden stage may exist that this analysis could not see.",
+    "attack": [
+      {
+        "id": "T1406",
+        "basis": "mapped in the CloudSEK reports"
+      },
+      {
+        "id": "T1407",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "The encrypted second stage has entropy of 8.0 out of 8.0, with a key file and target_pkg.txt beside it."
+      },
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "The encrypted stage 2 is loaded with InMemoryDexClassLoader and never exists as a separate file."
+      }
+    ]
+  },
+  "dynamic_code_loading": {
+    "title": "Code loaded at run time",
+    "status": "technique-defined",
+    "plain": "The app references a class loader or installer. Many legitimate apps do too, so this matters only with a hidden payload.",
+    "attack": [
+      {
+        "id": "T1407",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Stage 2 is loaded in memory with InMemoryDexClassLoader."
+      }
+    ]
+  },
+  "dropper_loader": {
+    "title": "Decrypts or downloads code, then loads or installs it",
+    "status": "report-backed",
+    "plain": "Decryption or download code and a loader or installer appear in the same class, the pattern of a dropper.",
+    "attack": [
+      {
+        "id": "T1407",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Dropper decrypts the trojan and installs it through a PackageInstaller session."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "Dropper decrypts a bootstrap DEX and installs the inner trojan under a randomised package name."
+      },
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "Dropper decrypts and installs the hidden SMS stealer."
+      }
+    ]
+  },
+  "defense_evasion": {
+    "title": "Local VPN or protection tampering during install",
+    "status": "report-backed",
+    "plain": "The app runs a local VPN service next to install permissions. The reports describe this as a way to cut Play Protect off from Google's servers.",
+    "attack": [
+      {
+        "id": "T1629",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "A short-lived local VPN (10.99.0.1) runs during install and appears intended to cut Play Protect off from Google."
+      },
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "Dropper switches off the Play Protect verifier and routes Play traffic into a dead tunnel."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "Dropper bundles a local VPN service (ApkShieldVpnService) described as a black hole."
+      }
+    ]
+  },
+  "installer_spoofing": {
+    "title": "Installs apps while posing as the Play Store",
+    "status": "report-backed",
+    "plain": "A reference to the Play Store package name appears in the same class as package installation. The Party report describes this as a way to avoid Android 13 restricted-settings blocks.",
+    "attack": [],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "Dropper installs the second APK while posing as com.android.vending, citing ThreatFabric's SecuriDropper (that paper was not read)."
+      },
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Installation through a PackageInstaller session avoids Android 13+ restrictions on sideloaded apps."
+      }
+    ]
+  },
+  "notification_access": {
+    "title": "Reads other apps' notifications",
+    "status": "report-backed",
+    "plain": "A notification listener plus network use can leak one-time codes shown in notifications.",
+    "attack": [
+      {
+        "id": "T1517",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Trojan reads notifications from WhatsApp, Google Messages, the dialer, Truecaller and banking apps."
+      }
+    ]
+  },
+  "overlay_attack": {
+    "title": "Accessibility service with screen overlay",
+    "status": "partly report-backed",
+    "plain": "Accessibility and overlay features in one class can imitate other apps' screens to capture credentials. The reports describe fake bank forms and HTML overlays; our rule detects the generic API combination, which the reports do not confirm.",
+    "attack": [
+      {
+        "id": "T1417.002",
+        "basis": "mapped in the CloudSEK reports"
+      },
+      {
+        "id": "T1453",
+        "basis": "our mapping (not stated by the reports)"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "HTML phishing overlays collect card, PIN, UPI and identity data."
+      },
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Fake bank screens collect card number, expiry, CVV and date of birth."
+      }
+    ]
+  },
+  "exfil_channel": {
+    "title": "Telegram bot used as a data channel",
+    "status": "report-backed",
+    "plain": "A reference to the Telegram Bot API is a common way for stolen data to leave the phone.",
+    "attack": [
+      {
+        "id": "T1646",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "Exfiltration alerts go to 13 Telegram bots."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "Stolen data is sent to Firebase and a Telegram channel."
+      }
+    ]
+  },
+  "bank_impersonation": {
+    "title": "App uses a bank's name but is not the bank's app",
+    "status": "report-backed",
+    "plain": "The reports describe fake apps carrying real banks' names and logos. Our check compares package and certificate with a registry of genuine apps; that comparison is our design, not taken from the reports.",
+    "attack": [
+      {
+        "id": "T1655.001",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "A bank-named card app is presented as a Google Play update."
+      },
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "Branded APKs impersonate six Indian banks and card issuers."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "A catalogue of about 36 apps impersonates banks, billers and government services."
+      }
+    ]
+  },
+  "bank_name_unverified": {
+    "title": "Bank name used, no genuine app registered to compare",
+    "status": "informational",
+    "plain": "The label names a bank, but our registry has no genuine app for that bank, so identity could not be checked.",
+    "attack": [],
+    "evidence": []
+  },
+  "identity_verified": {
+    "title": "Matches a registered genuine app",
+    "status": "informational",
+    "plain": "Package and signing certificate match the registry. This does not prove the app is safe.",
+    "attack": [],
+    "evidence": []
+  },
+  "label_obfuscation": {
+    "title": "App name padded with invisible characters",
+    "status": "report-backed",
+    "plain": "Invisible characters in the app label can hide or alter the displayed name.",
+    "attack": [
+      {
+        "id": "T1655.001",
+        "basis": "our mapping (not stated by the reports)"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "The stage 1 dropper's label is the bank name padded with invisible Unicode characters."
+      }
+    ]
+  },
+  "hidden_app": {
+    "title": "No launcher icon despite SMS access",
+    "status": "report-backed",
+    "plain": "An app with SMS permissions and no launcher entry disappears from the app drawer after install.",
+    "attack": [
+      {
+        "id": "T1628.001",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "The payload has no launcher icon."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "Inner trojan has no launcher icon after install."
+      },
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "The operator can hide the launcher icon."
+      }
+    ]
+  },
+  "fake_store_ui": {
+    "title": "Web pages inside the app imitate Google Play",
+    "status": "report-backed",
+    "plain": "HTML assets that imitate a Google Play update screen are used to hide a silent install.",
+    "attack": [
+      {
+        "id": "T1655.001",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "The dropper shows a Google Play styled Update Available page with a fabricated rating, then a Preparing application screen, from HTML assets."
+      }
+    ]
+  },
+  "sms_suppression": {
+    "title": "Aborts SMS broadcasts",
+    "status": "unsourced",
+    "plain": "Calling abortBroadcast on an SMS receiver can hide messages from the user. This rule comes from general Android knowledge; no report we read describes it.",
+    "attack": [],
+    "evidence": []
+  },
+  "sms_read_and_send": {
+    "title": "Reads and sends SMS in the same class",
+    "status": "informational",
+    "plain": "Ordinary messaging and backup apps do this too, so it carries no points.",
+    "attack": [],
+    "evidence": []
+  },
+  "ioc_match": {
+    "title": "Matches a published indicator",
+    "status": "report-backed",
+    "plain": "An exact match to a hash, package name, certificate, asset name or string published by a threat-intelligence report. The report is named in the finding.",
+    "attack": [],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Indicator table: hashes, packages, certificate, Firebase projects, asset names."
+      },
+      {
+        "source": "CLOUDSEK-PARTY",
+        "note": "Indicator table: hashes, packages, certificate."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "Indicator tables: hash, certificates, package names, component, Firebase values."
+      }
+    ]
+  }
+}

@@ -137,3 +137,10 @@ CHAINS.extend([
     ("call_forwarding_code", {"call_forward"}, 15, "contains a call-forwarding dial code", "call_forwarding"),
 ])
 _COMPILED = {k: re.compile("|".join(v)) for k, v in BEHAVIORS.items()}
+
+
+# --- Rule from the Party report: installing apps while naming the Play Store package ---
+BEHAVIORS["play_store_pkg"] = [r'"com\.android\.vending"']
+CHAINS.append(("installer_spoofing", {"play_store_pkg", "install_packages"}, 20,
+               "names the Play Store package and installs packages in the same class", "installer_spoofing"))
+_COMPILED = {k: re.compile("|".join(v)) for k, v in BEHAVIORS.items()}

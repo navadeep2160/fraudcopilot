@@ -9,6 +9,7 @@ from ..evidence import EvidenceStore
 from ..fusion import fuse
 from ..pipeline import run_apk_stages
 from . import tools, codescan, iocs, identity
+from .. import kb
 
 CODE_POINT_CAP = 60.0
 ANS = "{http://schemas.android.com/apk/res/android}"
@@ -27,13 +28,14 @@ def manifest_info(apk_path: str) -> dict:
     for tag, key in (("activity", "activities"), ("activity-alias", "activities"), ("service", "services"), ("receiver", "receivers"), ("provider", "providers")):
         for e in man.iter(tag):
             actions = [a.get(ANS + "name") for f in e.iter("intent-filter") for a in f.iter("action") if a.get(ANS + "name")]
+            cats = [c.get(ANS + "name") for f in e.iter("intent-filter") for c in f.iter("category") if c.get(ANS + "name")]
             exp = e.get(ANS + "exported")
             comps[key].append({"name": e.get(ANS + "name"), "exported": exp if exp is not None else ("implicit" if actions else "false"),
-                               "permission": e.get(ANS + "permission"), "actions": actions})
+                               "permission": e.get(ANS + "permission"), "actions": actions, "categories": cats})
     cert = []
     try:
         for c in apk.get_certificates():
-            cert.append({"subject": c.subject.human_friendly, "issuer": c.issuer.human_friendly, "sha256": c.sha256_fingerprint.replace(" ", "").lower()})
+            cert.append({"subject": c.subject.human_friendly, "issuer": c.issuer.human_friendly, "sha256": c.sha256_fingerprint.replace(" ", "").lower(), "sha1": (getattr(c, "sha1_fingerprint", "") or "").replace(" ", "").lower()})
     except Exception:
         pass
     info = {"package": apk.get_package(), "app_name": apk.get_app_name(), "version_name": apk.get_androidversion_name(),
@@ -133,6 +135,12 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
                 store.add("static", "url", f"connects to or mentions {url}", location=where, points=0, note="Presence is not proof of abuse.")
         except Exception as e:
             store.add("rule", "failure", f"URL extraction failed: {type(e).__name__}", location="iocs")
+    if it.ok:
+        try:
+            for ev in kb.manifest_findings(manifest) + kb.asset_findings(it.quarantine_path) + kb.ioc_matches(manifest, it.sha256, it.quarantine_path):
+                store.add("static", ev["type"], ev["value"], location=ev["location"], points=ev["points"], supports=ev["supports"], note=ev["note"])
+        except Exception as e:
+            store.add("rule", "failure", "Knowledge-base checks failed: " + type(e).__name__, location="kb")
     r = fuse(store, {"fraudcopilot": __version__, "stage": "reverse-engineering", "tools": [x.to_dict() for x in runs]},
              checks_completed=bool(it.ok and feats.get("parsed") and scan is not None))
 
@@ -185,5 +193,6 @@ def render_report(p: dict) -> str:
           f"- Exported components: {sum(1 for v in m.get('components', {}).values() for c in v if c['exported'] in ('true','implicit'))}"]
     L += ["", "## Evidence", "", "| ID | Source | Type | Points | Evidence | Location |", "|---|---|---|---|---|---|"]
     L += [f"| {e['id']} | {e['source']} | {e['type']} | {e['points']:.0f} | {e['value'][:90]} | `{e['location'][:40]}` |" for e in p["evidence"] if e["points"] > 0 or e["type"] == "failure"]
+    L += kb.render_references(p["evidence"])
     L += ["", "---", "*Static analysis only. Findings are evidence for an analyst to review, not a final verdict.*"]
     return "\n".join(L)

@@ -1,0 +1,61 @@
+{
+  "CLOUDSEK-CARD": {
+    "title": "Fake Card-Service Apps: How a GitHub- and Firebase-Controlled Android Trojan Targets Indian Bank Customers",
+    "publisher": "CloudSEK",
+    "author": "Adarsh R Nambiar",
+    "date": "2026-12-03",
+    "url": "https://www.cloudsek.com/blog/fake-card-service-android-apps-target-indian-bank-customers",
+    "kind": "vendor threat report",
+    "read": "full",
+    "retrieved": "2026-12-09"
+  },
+  "CLOUDSEK-PARTY": {
+    "title": "Inside the 'Party' Panel: How Fraudsters Rent Android Banking Trojans to Target Indian Bank Customers",
+    "publisher": "CloudSEK",
+    "author": "Krishna Kumar",
+    "date": "2026-11-20",
+    "url": "https://www.cloudsek.com/blog/inside-party-panel-android-banking-trojan-targeting-indian-banks",
+    "kind": "vendor threat report",
+    "read": "full",
+    "retrieved": "2026-12-09"
+  },
+  "CLOUDSEK-MRROBOT": {
+    "title": "Inside \"MR ROBOT\" - Anatomy of a Malware-as-a-Service Operation Targeting Indian Bank Customers",
+    "publisher": "CloudSEK",
+    "author": "Bhavik Malhotra",
+    "date": "2026-10-28",
+    "url": "https://www.cloudsek.com/blog/inside-mr-robot-malware-as-a-service-targeting-indian-bank-customers",
+    "kind": "vendor threat report",
+    "read": "full",
+    "retrieved": "2026-12-09"
+  },
+  "MITRE-ATTACK-MOBILE": {
+    "title": "MITRE ATT&CK for Mobile",
+    "publisher": "MITRE",
+    "date": "2026-11-05",
+    "url": "https://attack.mitre.org/matrices/mobile/",
+    "kind": "knowledge base",
+    "read": "technique names and descriptions loaded from the official STIX data (v20.1)",
+    "retrieved": "2026-12-10"
+  },
+  "MALEVAL": {
+    "title": "Is \"Knowing It's Malicious Enough?\" Evaluating LLMs for Fine-Grained Malware Behavior Auditing",
+    "publisher": "arXiv 2509.14335 (ISSTA 2026)",
+    "date": "2025-09",
+    "url": "https://arxiv.org/pdf/2509.14335",
+    "kind": "research paper",
+    "read": "full",
+    "used_for": "limits of LLM evidence attribution; design of the future explanation layer",
+    "retrieved": "2026-12-08"
+  },
+  "LAMD": {
+    "title": "LAMD: Context-driven Android Malware Detection and Classification with LLMs",
+    "publisher": "IEEE SPW 2025, arXiv 2502.13055",
+    "date": "2025-02",
+    "url": "https://arxiv.org/abs/2502.13055",
+    "kind": "research paper",
+    "read": "search excerpts only",
+    "used_for": "backward slicing idea for the future explanation layer",
+    "retrieved": "2026-12-08"
+  }
+}

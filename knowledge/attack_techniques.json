@@ -1,0 +1,66 @@
+{
+  "source": {
+    "name": "MITRE ATT&CK for Mobile",
+    "version": "20.1",
+    "modified": "2026-11-05T05:02:21.441Z",
+    "retrieved": "2026-12-10",
+    "licence_note": "MITRE ATT&CK content is used with attribution to MITRE."
+  },
+  "techniques": {
+    "T1406": {
+      "name": "Obfuscated Files or Information",
+      "url": "https://attack.mitre.org/techniques/T1406/",
+      "summary": "Adversaries may attempt to make a payload or file difficult to discover or analyze by encrypting, encoding, or otherwise obfuscating its contents on the device or in transit."
+    },
+    "T1407": {
+      "name": "Download New Code at Runtime",
+      "url": "https://attack.mitre.org/techniques/T1407/",
+      "summary": "Adversaries may download and execute dynamic code not included in the original application package after installation."
+    },
+    "T1417.002": {
+      "name": "GUI Input Capture",
+      "url": "https://attack.mitre.org/techniques/T1417/002/",
+      "summary": "Adversaries may mimic common operating system GUI components to prompt users for sensitive information with a seemingly legitimate prompt."
+    },
+    "T1453": {
+      "name": "Abuse Accessibility Features",
+      "url": "https://attack.mitre.org/techniques/T1453/",
+      "summary": "Adversaries may abuse accessibility features in Android devices to steal sensitive data and to spread malware to other devices."
+    },
+    "T1517": {
+      "name": "Access Notifications",
+      "url": "https://attack.mitre.org/techniques/T1517/",
+      "summary": "Adversaries may collect data within notifications sent by the operating system or other applications."
+    },
+    "T1616": {
+      "name": "Call Control",
+      "url": "https://attack.mitre.org/techniques/T1616/",
+      "summary": "Adversaries may make, forward, or block phone calls without user authorization."
+    },
+    "T1628.001": {
+      "name": "Suppress Application Icon",
+      "url": "https://attack.mitre.org/techniques/T1628/001/",
+      "summary": "A malicious application could suppress its icon from being displayed to the user in the application launcher."
+    },
+    "T1629": {
+      "name": "Impair Defenses",
+      "url": "https://attack.mitre.org/techniques/T1629/",
+      "summary": "Adversaries may maliciously modify components of a victim environment in order to hinder or disable defensive mechanisms."
+    },
+    "T1636.004": {
+      "name": "SMS Messages",
+      "url": "https://attack.mitre.org/techniques/T1636/004/",
+      "summary": "Adversaries may utilize standard operating system APIs to gather SMS messages."
+    },
+    "T1646": {
+      "name": "Exfiltration Over C2 Channel",
+      "url": "https://attack.mitre.org/techniques/T1646/",
+      "summary": "Adversaries may steal data by exfiltrating it over an existing command and control channel."
+    },
+    "T1655.001": {
+      "name": "Match Legitimate Name or Location",
+      "url": "https://attack.mitre.org/techniques/T1655/001/",
+      "summary": "Adversaries may match or approximate the name or location of legitimate files or resources when naming/placing them."
+    }
+  }
+}
