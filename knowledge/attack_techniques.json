@@ -76,6 +76,11 @@
       "name": "Match Legitimate Name or Location",
       "url": "https://attack.mitre.org/techniques/T1655/001/",
       "summary": "Adversaries may match or approximate the name or location of legitimate files or resources when naming/placing them."
+    },
+    "T1660": {
+      "name": "Phishing",
+      "url": "https://attack.mitre.org/techniques/T1660/",
+      "summary": "Adversaries may send malicious content to users in order to gain access to their mobile devices."
     }
   }
 }

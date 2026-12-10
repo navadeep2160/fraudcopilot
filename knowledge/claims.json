@@ -505,6 +505,46 @@
       }
     ]
   },
+  "accessibility_abuse": {
+    "title": "Accessibility service permission",
+    "status": "technique-defined",
+    "plain": "The app can bind an accessibility service, which can read and act on other apps' screens. Screen readers and password managers need it too. None of the three campaign reports we read lists this permission, so this entry rests on the ATT&CK technique definition only, and the 12-point weight is our own choice.",
+    "attack": [
+      {
+        "id": "T1453",
+        "basis": "our mapping (not stated by the reports)"
+      }
+    ],
+    "evidence": []
+  },
+  "apk_in_chat": {
+    "title": "APK delivered through a chat app",
+    "status": "partly report-backed",
+    "plain": "The reports describe fake bank apps spread by links in SMS, WhatsApp and Telegram, and advise that banks do not distribute apps this way. Our note makes the wider claim that no official organisation does; the reports support only the bank case.",
+    "attack": [
+      {
+        "id": "T1660",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "Victims reach the bank-branded pages through links shared over SMS, WhatsApp or ads, and the advice is that a bank never asks for an APK from a link."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "Lures are delivered through links minted by a Telegram bot and shared on WhatsApp; the advice is never to install a bank APK from an SMS, WhatsApp or Telegram link."
+      }
+    ]
+  },
+  "invalid_container": {
+    "title": "File is not a valid APK container",
+    "status": "informational",
+    "plain": "The file could not be opened as a ZIP/APK, so analysis could not run and the result cannot be Low. This can be a corrupted download or a deliberately malformed file. The Card-Service report describes malformed headers that break common tools; we have not tested whether those trigger this failure.",
+    "attack": [],
+    "evidence": []
+  },
   "ioc_match": {
     "title": "Matches a published indicator",
     "status": "report-backed",
