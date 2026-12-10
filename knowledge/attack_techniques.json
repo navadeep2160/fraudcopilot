@@ -32,6 +32,11 @@
       "url": "https://attack.mitre.org/techniques/T1517/",
       "summary": "Adversaries may collect data within notifications sent by the operating system or other applications."
     },
+    "T1582": {
+      "name": "SMS Control",
+      "url": "https://attack.mitre.org/techniques/T1582/",
+      "summary": "Adversaries may delete, alter, or send SMS messages without user authorization."
+    },
     "T1616": {
       "name": "Call Control",
       "url": "https://attack.mitre.org/techniques/T1616/",
@@ -46,6 +51,16 @@
       "name": "Impair Defenses",
       "url": "https://attack.mitre.org/techniques/T1629/",
       "summary": "Adversaries may maliciously modify components of a victim environment in order to hinder or disable defensive mechanisms."
+    },
+    "T1636.002": {
+      "name": "Call Log",
+      "url": "https://attack.mitre.org/techniques/T1636/002/",
+      "summary": "Adversaries may utilize standard operating system APIs to gather call log data."
+    },
+    "T1636.003": {
+      "name": "Contact List",
+      "url": "https://attack.mitre.org/techniques/T1636/003/",
+      "summary": "Adversaries may utilize standard operating system APIs to gather contact list data."
     },
     "T1636.004": {
       "name": "SMS Messages",

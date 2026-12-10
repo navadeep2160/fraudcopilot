@@ -48,6 +48,16 @@
     "used_for": "limits of LLM evidence attribution; design of the future explanation layer",
     "retrieved": "2026-12-08"
   },
+  "LAMDA-BENCH": {
+    "title": "LAMDA: A Longitudinal Android Malware Benchmark for Concept Drift Analysis",
+    "publisher": "ICLR 2026, arXiv 2505.18551",
+    "date": "2025-05",
+    "url": "https://arxiv.org/abs/2505.18551",
+    "kind": "research paper / dataset",
+    "read": "search excerpts only",
+    "used_for": "training and drift evaluation of the machine-learning score",
+    "retrieved": "2026-12-08"
+  },
   "LAMD": {
     "title": "LAMD: Context-driven Android Malware Detection and Classification with LLMs",
     "publisher": "IEEE SPW 2025, arXiv 2502.13055",

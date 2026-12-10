@@ -382,6 +382,129 @@
     "attack": [],
     "evidence": []
   },
+  "sms_abuse": {
+    "title": "SMS permissions",
+    "status": "report-backed",
+    "plain": "The app can read, receive or send SMS. Messaging and backup apps need these too, so the permission alone is weak evidence.",
+    "attack": [
+      {
+        "id": "T1636.004",
+        "basis": "mapped in the CloudSEK reports"
+      },
+      {
+        "id": "T1582",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "The stage 3 trojan requests RECEIVE_SMS and READ_SMS to read the inbox and OTPs, and SEND_SMS to send or forward on command."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "The inner trojan requests RECEIVE_SMS, READ_SMS and SEND_SMS along with call and boot permissions."
+      }
+    ]
+  },
+  "call_log_access": {
+    "title": "Call log permission",
+    "status": "technique-defined",
+    "plain": "The app can read the call log. None of the three campaign reports we read lists this permission, so this entry rests on the ATT&CK technique definition only.",
+    "attack": [
+      {
+        "id": "T1636.002",
+        "basis": "our mapping (not stated by the reports)"
+      }
+    ],
+    "evidence": []
+  },
+  "contact_harvest": {
+    "title": "Contacts permission",
+    "status": "technique-defined",
+    "plain": "The app can read the contact list. None of the three campaign reports we read lists this permission, so this entry rests on the ATT&CK technique definition only.",
+    "attack": [
+      {
+        "id": "T1636.003",
+        "basis": "our mapping (not stated by the reports)"
+      }
+    ],
+    "evidence": []
+  },
+  "second_stage_install": {
+    "title": "Permission to install other apps",
+    "status": "report-backed",
+    "plain": "The app can ask Android to install packages. Droppers use this to install the hidden trojan, but app stores such as F-Droid need it too.",
+    "attack": [
+      {
+        "id": "T1407",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "The stage 1 dropper requests REQUEST_INSTALL_PACKAGES to install the hidden trojan through a PackageInstaller session."
+      },
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "The outer installer requests REQUEST_INSTALL_PACKAGES and QUERY_ALL_PACKAGES."
+      }
+    ]
+  },
+  "possible_dropper": {
+    "title": "Manifest components missing from the code",
+    "status": "technique-defined",
+    "plain": "Some components declared in the manifest do not exist in the app's DEX code, which can mean the code is loaded from a hidden payload. The comparison method comes from the dropper-analysis literature listed in the project deck, which has not been read; the code marks the threshold as untuned.",
+    "attack": [
+      {
+        "id": "T1407",
+        "basis": "our mapping (not stated by the reports)"
+      },
+      {
+        "id": "T1406",
+        "basis": "our mapping (not stated by the reports)"
+      }
+    ],
+    "evidence": []
+  },
+  "otp_interception_overlay_combo": {
+    "title": "SMS access with accessibility or overlay capability",
+    "status": "partly report-backed",
+    "plain": "MR ROBOT and the Card-Service report describe SMS interception together with fake bank screens. The specific permission combination is our own choice, and it fired on a legitimate app in our fresh benign test (SpamBlocker, 57 points), so it can produce false alarms.",
+    "attack": [
+      {
+        "id": "T1417.002",
+        "basis": "mapped in the CloudSEK reports"
+      },
+      {
+        "id": "T1636.004",
+        "basis": "mapped in the CloudSEK reports"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "CLOUDSEK-MRROBOT",
+        "note": "SMS interception and HTML phishing overlays run together on the same device."
+      },
+      {
+        "source": "CLOUDSEK-CARD",
+        "note": "The trojan collects card details on fake bank screens and copies every SMS."
+      }
+    ]
+  },
+  "ml_flag": {
+    "title": "Machine-learning score",
+    "status": "informational",
+    "plain": "A gradient-boosting model trained on 2022 to 2023 apps judged the file's features similar to known malware. It is a weak, capped signal that decays on newer apps. Our own measurements: AUT 0.32 without retraining and 0.78 with sliding-window retraining; F1 0.769 on 2024 apps (our experiment, not a published source).",
+    "attack": [],
+    "evidence": [
+      {
+        "source": "LAMDA-BENCH",
+        "note": "The benchmark spans 2013 to 2025 and labels malware by antivirus detections (four or more engines); it exists to study how detectors degrade over time."
+      }
+    ]
+  },
   "ioc_match": {
     "title": "Matches a published indicator",
     "status": "report-backed",

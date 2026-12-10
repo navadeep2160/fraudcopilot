@@ -1,4 +1,5 @@
-import json, zipfile
+import json, re, zipfile
+from pathlib import Path
 from fraudcopilot import kb
 from fraudcopilot.re import codescan
 
@@ -73,3 +74,12 @@ def test_render_references():
     text = "\n".join(kb.render_references(ev))
     assert "T1406" in text and "attack.mitre.org/techniques/T1406/" in text and "CloudSEK" in text and "not_in_kb" in text
     assert kb.render_references([{"id": "E-1", "supports": ""}]) == []
+
+
+def test_every_supports_code_in_the_source_has_an_entry():
+    root = Path(kb.__file__).parent
+    found = set()
+    for f in root.rglob("*.py"):
+        found |= set(re.findall(r'supports\s*=\s*"([a-z_]+)"', f.read_text()))
+    missing = found - set(kb.claims())
+    assert not missing, "codes with no knowledge-base entry: " + ", ".join(sorted(missing))
