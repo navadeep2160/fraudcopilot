@@ -15,7 +15,7 @@ A second track, **FraudShield**, checks UPI payment links, QR codes, web address
 
 ```bash
 # 1. Get the code
-git clone <REPO_URL> fraudcopilot
+git clone https://github.com/navadeep2160/fraudcopilot.git fraudcopilot
 cd fraudcopilot
 
 # 2. Python environment
