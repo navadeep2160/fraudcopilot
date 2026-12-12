@@ -9,7 +9,7 @@ A second track, **FraudShield**, checks UPI payment links, QR codes, web address
 - Windows with WSL2 running Ubuntu 24.04 (or any Ubuntu 24.04), Git, and Python 3.12 with `venv`
   (`sudo apt install python3.12-venv`)
 - Internet access for setup
-- `demo_pack.zip` from the project owner (test apps, model and registries; not stored in git)
+- `demo_pack.zip` (test apps, model and registries; not stored in git). Download it from this repository's **Releases** page, tag `demo-data`.
 
 ## Setup (about 10 minutes)
 
@@ -27,7 +27,7 @@ pip install -e .          # if this fails, run: export PYTHONPATH=src
 # 3. Java, jadx and apktool (installs into ~/tools)
 bash scripts/setup_tools.sh
 
-# 4. Demo files: put demo_pack.zip in this folder, then
+# 4. Demo files: download demo_pack.zip from the Releases page into this folder, then
 unzip -o demo_pack.zip
 
 # 5. Check everything works
