@@ -60,7 +60,7 @@ def assets_inventory(apk_path: str, limit: int = 60) -> list:
 
 
 def investigate(apk_path: str, out_root: str = "reports/investigations", work_root: str = "workspace", scorer=None, pre_text: str | None = None,
-                use_jadx: bool = True, use_apktool: bool = True, jadx_timeout: int = 240, keep_workspace: bool = False) -> dict:
+                use_jadx: bool = True, use_apktool: bool = True, jadx_timeout: int = 240, keep_workspace: bool = False, trace_path=None) -> dict:
     t0 = time.time()
     store = EvidenceStore()
     work = Path(work_root); work.mkdir(parents=True, exist_ok=True)
@@ -132,6 +132,10 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
                 store.add("static", ev["type"], ev["value"], location=ev["location"], points=ev["points"], supports=ev["supports"], note=ev["note"])
         except Exception as e:
             store.add("rule", "failure", "Knowledge-base checks failed: " + type(e).__name__, location="kb")
+    imported = {"status":"not supplied"}
+    if trace_path:
+        from ..dyn.trace_import import attach
+        imported = attach(trace_path,it.sha256,store)
     from ..llm import review
     import os
     local_review = review(graph,store,os.getenv("FC_LOCAL_MODEL"))
@@ -145,7 +149,7 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
             for h in hh[:2]:
                 slices.append({"chain": cid, "file": f, "line": h.line, "behavior": h.behavior, "code": codescan.slice_lines(base, scan_kind, f, h.line)})
 
-    pkg = {"local_review": local_review, "stages": stages, "deep_graph": graph, "sha256": it.sha256, "investigation_seconds": round(time.time() - t0, 1), "risk": r.to_dict(), "tool_runs": [x.to_dict() for x in runs],
+    pkg = {"imported_trace": imported, "local_review": local_review, "stages": stages, "deep_graph": graph, "sha256": it.sha256, "investigation_seconds": round(time.time() - t0, 1), "risk": r.to_dict(), "tool_runs": [x.to_dict() for x in runs],
            "manifest": manifest, "assets": assets, "code_scan": {"kind": scan_kind, "files_scanned": getattr(scan, "files_scanned", 0),
            "first_party_files": getattr(scan, "first_party_files", 0), "behaviors": {k: len(v) for k, v in (scan.hits if scan else {}).items()}},
            "code_slices": slices, "features": {k: v for k, v in feats.items() if k != "urls_in_code"}, "evidence": store.to_list()}

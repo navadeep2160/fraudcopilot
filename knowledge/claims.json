@@ -606,5 +606,12 @@
     "status": "unsourced",
     "attack": [],
     "evidence": []
+  },
+  "imported_observation": {
+    "title": "Imported event",
+    "plain": "An external collector reported this event for the supplied APK digest.",
+    "status": "informational",
+    "evidence": [],
+    "attack": []
   }
 }
