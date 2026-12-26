@@ -1,0 +1,188 @@
+[
+  {
+    "id": "sms-database",
+    "title": "SMS body access and database write",
+    "first": [
+      "Landroid/telephony/SmsMessage;->getMessageBody"
+    ],
+    "second": [
+      "Lcom/google/firebase/database/DatabaseReference;->setValue"
+    ],
+    "max_hops": 3,
+    "claim": "otp_interception",
+    "source": "https://attack.mitre.org/techniques/T1636/004/",
+    "points": 0
+  },
+  {
+    "id": "sms-network",
+    "title": "SMS body access and network connection",
+    "first": [
+      "Landroid/telephony/SmsMessage;->getMessageBody"
+    ],
+    "second": [
+      "Ljava/net/URL;->openConnection"
+    ],
+    "max_hops": 3,
+    "claim": "otp_interception",
+    "source": "https://attack.mitre.org/techniques/T1636/004/",
+    "points": 0
+  },
+  {
+    "id": "sms-send",
+    "title": "SMS body access and outbound SMS",
+    "first": [
+      "Landroid/telephony/SmsMessage;->getMessageBody"
+    ],
+    "second": [
+      "Landroid/telephony/SmsManager;->sendMultipartTextMessage",
+      "Landroid/telephony/SmsManager;->sendTextMessage"
+    ],
+    "max_hops": 3,
+    "claim": "otp_interception",
+    "source": "https://attack.mitre.org/techniques/T1636/004/",
+    "points": 0
+  },
+  {
+    "id": "clipboard-network",
+    "title": "Clipboard access and network connection",
+    "first": [
+      "Landroid/content/ClipboardManager;->getPrimaryClip"
+    ],
+    "second": [
+      "Ljava/net/URL;->openConnection"
+    ],
+    "max_hops": 3,
+    "claim": "exfil_channel",
+    "source": "https://attack.mitre.org/techniques/T1414/",
+    "points": 0
+  },
+  {
+    "id": "notification-network",
+    "title": "Notification access and network connection",
+    "first": [
+      "Landroid/service/notification/StatusBarNotification;->getNotification"
+    ],
+    "second": [
+      "Ljava/net/URL;->openConnection"
+    ],
+    "max_hops": 3,
+    "claim": "notification_access",
+    "source": "https://attack.mitre.org/techniques/T1517/",
+    "points": 0
+  },
+  {
+    "id": "notification-sms",
+    "title": "Notification access and outbound SMS",
+    "first": [
+      "Landroid/service/notification/StatusBarNotification;->getNotification"
+    ],
+    "second": [
+      "Landroid/telephony/SmsManager;->sendMultipartTextMessage",
+      "Landroid/telephony/SmsManager;->sendTextMessage"
+    ],
+    "max_hops": 3,
+    "claim": "notification_access",
+    "source": "https://attack.mitre.org/techniques/T1517/",
+    "points": 0
+  },
+  {
+    "id": "access-window",
+    "title": "Accessibility-tree access and window creation",
+    "first": [
+      "Landroid/accessibilityservice/AccessibilityService;->getRootInActiveWindow"
+    ],
+    "second": [
+      "Landroid/view/WindowManager;->addView"
+    ],
+    "max_hops": 3,
+    "claim": "accessibility_abuse",
+    "source": "https://developer.android.com/guide/topics/ui/accessibility/service",
+    "points": 0
+  },
+  {
+    "id": "access-network",
+    "title": "Accessibility-tree access and network connection",
+    "first": [
+      "Landroid/accessibilityservice/AccessibilityService;->getRootInActiveWindow"
+    ],
+    "second": [
+      "Ljava/net/URL;->openConnection"
+    ],
+    "max_hops": 3,
+    "claim": "accessibility_abuse",
+    "source": "https://developer.android.com/guide/topics/ui/accessibility/service",
+    "points": 0
+  },
+  {
+    "id": "loader-install",
+    "title": "Dynamic loading and installer-session creation",
+    "first": [
+      "Ldalvik/system/DexClassLoader;-><init>",
+      "Ldalvik/system/InMemoryDexClassLoader;-><init>"
+    ],
+    "second": [
+      "Landroid/content/pm/PackageInstaller;->createSession"
+    ],
+    "max_hops": 3,
+    "claim": "dynamic_code_loading",
+    "source": "https://developer.android.com/privacy-and-security/risks/dynamic-code-loading",
+    "points": 0
+  },
+  {
+    "id": "loader-network",
+    "title": "Dynamic loading and network connection",
+    "first": [
+      "Ldalvik/system/DexClassLoader;-><init>",
+      "Ldalvik/system/InMemoryDexClassLoader;-><init>"
+    ],
+    "second": [
+      "Ljava/net/URL;->openConnection"
+    ],
+    "max_hops": 3,
+    "claim": "dynamic_code_loading",
+    "source": "https://developer.android.com/privacy-and-security/risks/dynamic-code-loading",
+    "points": 0
+  },
+  {
+    "id": "vpn-install",
+    "title": "VPN interface and installer-session creation",
+    "first": [
+      "Landroid/net/VpnService$Builder;->establish"
+    ],
+    "second": [
+      "Landroid/content/pm/PackageInstaller;->createSession"
+    ],
+    "max_hops": 3,
+    "claim": "defense_evasion",
+    "source": "https://developer.android.com/reference/android/net/VpnService",
+    "points": 0
+  },
+  {
+    "id": "device-network",
+    "title": "Device identifier and network connection",
+    "first": [
+      "Landroid/telephony/TelephonyManager;->getDeviceId"
+    ],
+    "second": [
+      "Ljava/net/URL;->openConnection"
+    ],
+    "max_hops": 3,
+    "claim": "exfil_channel",
+    "source": "https://developer.android.com/reference/java/net/URL",
+    "points": 0
+  },
+  {
+    "id": "clipboard-database",
+    "title": "Clipboard access and database write",
+    "first": [
+      "Landroid/content/ClipboardManager;->getPrimaryClip"
+    ],
+    "second": [
+      "Lcom/google/firebase/database/DatabaseReference;->setValue"
+    ],
+    "max_hops": 3,
+    "claim": "exfil_channel",
+    "source": "https://attack.mitre.org/techniques/T1414/",
+    "points": 0
+  }
+]
