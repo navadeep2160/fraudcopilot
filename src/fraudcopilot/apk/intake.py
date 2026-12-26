@@ -39,6 +39,17 @@ def intake(path: str | Path, store: EvidenceStore, quarantine_dir: str | Path = 
             store.add("rule", "failure", "Archive looks like a zip bomb; refusing to analyse", location="intake", points=10)
             return Intake(False, h, size)
         names = {i.filename for i in infos}
+        for entry in infos:
+            name = entry.filename.replace(chr(92), "/")
+            if name.startswith("/") or ":" in name or ".." in name.split("/") or len(names) != len(infos):
+                store.add("rule", "failure", "Ambiguous or unsafe archive path", location="intake")
+                return Intake(False, h, size)
+            if entry.flag_bits & 1:
+                store.add("static", "failure", "Archive entry flagged encrypted", location=name, supports="payload_not_observed")
+                return Intake(False, h, size)
+            if entry.file_size > MAX_RATIO * max(1, entry.compress_size):
+                store.add("rule", "failure", "Entry exceeds compression budget", location=name)
+                return Intake(False, h, size)
     if "AndroidManifest.xml" not in names:
         store.add("rule", "failure", "No AndroidManifest.xml: not a valid APK", location="intake")
         return Intake(False, h, size)

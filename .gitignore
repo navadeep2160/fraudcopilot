@@ -22,3 +22,14 @@ quarantine/
 *.log
 demo_pack.zip
 demo_output.txt
+
+!data/
+data/*
+!data/demo/
+!data/MANIFEST.sha256
+!models/
+models/*
+!models/REGISTRY.json
+results/generated/
+.mypy_cache/
+.ruff_cache/

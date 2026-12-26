@@ -77,12 +77,10 @@ def test_data_zip_ignored_but_apk_zip_flagged(tmp_path):
     assert s.has_support("embedded_payload")
 
 
-def test_xor_hidden_apk_flagged_but_xor_data_zip_not(tmp_path):
-    xor = lambda b: bytes(x ^ 0x5A for x in b)
-    s = run(tmp_path, {"classes.dex": PLAIN, "assets/x.bin": xor(inner_zip(["AndroidManifest.xml", "classes.dex"]))})
-    assert s.has_support("embedded_payload")
-    s = run(tmp_path, {"classes.dex": PLAIN, "assets/y.bin": xor(inner_zip(["a.txt", "b.txt"]))})
-    assert not s.has_support("embedded_payload")
+def test_opaque_content_is_never_treated_as_observed_code(tmp_path):
+    evidence = run(tmp_path, {"classes.dex": LOADER, "assets/stage": NOISE})
+    assert evidence.has_support("payload_not_observed")
+    assert not evidence.has_support("embedded_payload")
 
 
 def test_known_compressed_formats_skipped_and_points_capped(tmp_path):

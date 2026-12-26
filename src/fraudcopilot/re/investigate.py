@@ -45,27 +45,12 @@ def manifest_info(apk_path: str) -> dict:
     return info
 
 
-def repaired_copy(src, dst):
-    """Copy the APK with false 'encrypted' flags cleared so JADX and Apktool can read it. The original is never changed."""
-    with zipfile.ZipFile(src) as z:
-        infos = z.infolist()
-        if not any(i.flag_bits & 0x1 for i in infos):
-            return src
-        for i in infos:
-            i.flag_bits &= ~0x1
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(dst, "w") as o:
-            for i in infos:
-                if not i.is_dir():
-                    o.writestr(i.filename, z.read(i), compress_type=i.compress_type)
-    return str(dst)
-
-
 def assets_inventory(apk_path: str, limit: int = 60) -> list:
     rows = []
     with zipfile.ZipFile(apk_path) as z:
         for i in z.infolist():
-            i.flag_bits &= ~0x1
+            if i.flag_bits & 1:
+                continue
             if i.is_dir() or i.filename.endswith(".dex") or i.filename == "AndroidManifest.xml":
                 continue
             head = z.open(i).read(65536) if i.file_size else b""
@@ -100,10 +85,6 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
         except Exception as e:
             store.add("rule", "failure", "Identity check failed: " + type(e).__name__, location="identity")
         tool_apk = it.quarantine_path
-        try:
-            tool_apk = repaired_copy(it.quarantine_path, wdir / "repaired.apk")
-        except Exception as e:
-            store.add("rule", "failure", "APK repair failed: " + type(e).__name__, location="repair")
         jr = None
         if use_jadx:
             jr = tools.run_jadx(tool_apk, wdir / "jadx", timeout=jadx_timeout); runs.append(jr)

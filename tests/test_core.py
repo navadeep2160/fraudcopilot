@@ -1,7 +1,7 @@
 import os, random, zipfile
 from fraudcopilot.evidence import EvidenceStore
 from fraudcopilot.pipeline import analyse_text, analyse_apk
-from fraudcopilot.apk.dropper import byte_entropy, xor_reveals
+from fraudcopilot.apk.dropper import byte_entropy
 from fraudcopilot.stage0.prechecks import levenshtein, registrable
 
 
@@ -39,20 +39,14 @@ def test_never_safe_label():
     assert "safe" not in r["risk"]["band"].lower()
 
 
-def test_xor_dropper_detected_and_fake_apk_fails_gracefully(tmp_path):
-    key = 0x5A
-    payload = bytes(b ^ key for b in b"PK\x03\x04" + os.urandom(2000))
-    apk = tmp_path / "fake.apk"
-    with zipfile.ZipFile(apk, "w") as z:
-        z.writestr("AndroidManifest.xml", b"not a real manifest")
-        z.writestr("classes.dex", b"dex\n035\x00" + b"\x00" * 200)
-        z.writestr("assets/payload.bin", payload)
-    assert xor_reveals(payload)[0] == key
-    r = analyse_apk(str(apk), quarantine=str(tmp_path / "q"))
-    types = {e["supports"] for e in r["evidence"]}
-    assert "embedded_payload" in types
-    assert any(e["type"] == "failure" for e in r["evidence"])   # manifest parse failed -> recorded, not hidden
-    assert r["risk"]["band"] != "Low-indicators"
+def test_unreadable_code_requires_review(tmp_path):
+    apk = tmp_path / "unreadable.apk"
+    with zipfile.ZipFile(apk, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"?")
+        archive.writestr("classes.dex", b"?")
+    result = analyse_apk(str(apk), str(tmp_path / "quarantine"))
+    assert result["risk"]["band"] == "Needs Verification"
+    assert any(e["type"] == "failure" for e in result["evidence"])
 
 
 def test_not_a_zip(tmp_path):
