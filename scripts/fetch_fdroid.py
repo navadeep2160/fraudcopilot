@@ -47,22 +47,29 @@ def main():
     index = json.loads(get(f"{BASE}/index-v2.json", timeout=600))
     sel = pick_apps(index, a.n, a.max_mb, a.seed)
     print(f"selected {len(sel)} apps (seed {a.seed}, max {a.max_mb} MB)")
+    verified = {}
     ok = 0
     for pkg, vc, fname, sha, size in sel:
         dest = out / f"fd_{pkg}.apk"
         if a.dry_run:
             print(f"  would fetch {pkg} v{vc} {size/1e6:.1f} MB"); continue
-        if dest.exists():
+        if not sha:
+            continue
+        if dest.exists() and hashlib.sha256(dest.read_bytes()).hexdigest() == sha:
+            verified[dest.name] = sha
             print(f"  have {dest.name}"); ok += 1; continue
         try:
             data = get(f"{BASE}/{fname}")
             if sha and hashlib.sha256(data).hexdigest() != sha:
                 print(f"  HASH MISMATCH, skipped {pkg}"); continue
             dest.write_bytes(data); ok += 1
+            verified[dest.name] = sha
             print(f"  ok {dest.name} ({len(data)/1e6:.1f} MB)", flush=True)
         except Exception as e:
             print(f"  failed {pkg}: {type(e).__name__}")
         time.sleep(0.5)
+    if not a.dry_run:
+        (out / "SHA256SUMS").write_text("".join(f"{v}  {k}\n" for k,v in sorted(verified.items())))
     print(f"done: {ok} APKs in {out}")
 
 
