@@ -1,4 +1,5 @@
 """Verify the original APK using the Android SDK apksig implementation."""
+
 import os
 import re
 import shutil
@@ -10,16 +11,27 @@ def verify(path, store):
     result = {"status": "unavailable", "signers": []}
     if binary:
         try:
-            proc = subprocess.run([binary, "verify", "--print-certs", str(path)],
-                                  capture_output=True, text=True, timeout=30, check=False)
+            proc = subprocess.run(
+                [binary, "verify", "--print-certs", str(path)],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
             if proc.returncode == 0:
                 result["status"] = "verified"
-                result["signers"] = re.findall(r"certificate SHA-256 digest:\s*([a-fA-F0-9]{64})", proc.stdout)
+                result["signers"] = re.findall(
+                    r"certificate SHA-256 digest:\s*([a-fA-F0-9]{64})", proc.stdout
+                )
             else:
                 result["status"] = "unverified"
         except (OSError, subprocess.TimeoutExpired, UnicodeError):
             pass
-    store.add("static", "metadata" if result["status"] == "verified" else "failure",
-              "APK signature " + result["status"], location="original APK signature",
-              supports="apk_signature")
+    store.add(
+        "static",
+        "metadata" if result["status"] == "verified" else "failure",
+        "APK signature " + result["status"],
+        location="original APK signature",
+        supports="apk_signature",
+    )
     return result

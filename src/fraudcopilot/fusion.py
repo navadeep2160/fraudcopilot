@@ -21,7 +21,9 @@ class RiskObject:
     not_observed: list[str]
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        out = asdict(self)
+        out["verdict"] = "Needs Verification" if self.outcome == "escalated" and self.not_observed else self.band
+        return out
 
 
 def fuse(store: EvidenceStore, versions: dict | None = None, checks_completed: bool = True) -> RiskObject:

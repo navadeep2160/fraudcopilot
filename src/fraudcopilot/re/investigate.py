@@ -60,7 +60,7 @@ def assets_inventory(apk_path: str, limit: int = 60) -> list:
 
 
 def investigate(apk_path: str, out_root: str = "reports/investigations", work_root: str = "workspace", scorer=None, pre_text: str | None = None,
-                use_jadx: bool = True, use_apktool: bool = True, jadx_timeout: int = 240, keep_workspace: bool = False, trace_path=None) -> dict:
+                use_jadx: bool = True, use_apktool: bool = True, jadx_timeout: int = 240, keep_workspace: bool = False, trace_path=None, force_deep=False) -> dict:
     t0 = time.time()
     store = EvidenceStore()
     work = Path(work_root); work.mkdir(parents=True, exist_ok=True)
@@ -70,10 +70,12 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
     wdir, odir = work / sha12, Path(out_root) / sha12
     odir.mkdir(parents=True, exist_ok=True)
 
+    from ..routing import decide
+    route=decide(it,feats,store,force_deep)
     deep_start = time.perf_counter()
     stages = {}
     graph = {"methods": {}, "witnesses": []}
-    if it.ok:
+    if route["deep"]:
         from .stages import inspect
         stages = inspect(it.quarantine_path, store, scorer=scorer)
         from .callgraph import apply
@@ -85,7 +87,7 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
         try:
             from ..metadata import screen
             from ..re.identity import load_registry
-            registry = [dict(record, brand=brand) for brand, records in load_registry().items() for record in records if isinstance(record, dict)]
+            registry = [dict(record, brand=brand, signer_sha256=record.get("sha256", ""), namespace=record.get("namespace", record.get("package", ""))) for brand, records in load_registry().items() for record in records if isinstance(record, dict)]
             feats["metadata"] = screen(it.quarantine_path, manifest, feats.get("signature", {}), store, registry)
             assets = assets_inventory(it.quarantine_path)
         except Exception as e:
@@ -121,13 +123,13 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
                 p = min(pts, budget); budget -= p
                 store.add("static", "rule_hit", f"{cid}: class {f} {meaning}", location=f"{f}:{hh[0].line}", points=p, supports=claim,
                           note="Co-occurrence in one first-party class; a sensitive API alone is not proof of intent. Review the code slice.")
-    if it.ok:
+    if route["deep"]:
         try:
             for url, where in iocs.find_iocs(it.quarantine_path):
                 store.add("static", "url", f"connects to or mentions {url}", location=where, points=0, note="Presence is not proof of abuse.")
         except Exception as e:
             store.add("rule", "failure", f"URL extraction failed: {type(e).__name__}", location="iocs")
-    if it.ok:
+    if route["deep"]:
         try:
             for ev in kb.manifest_findings(manifest) + kb.asset_findings(it.quarantine_path) + kb.ioc_matches(manifest, it.sha256, it.quarantine_path):
                 store.add("static", ev["type"], ev["value"], location=ev["location"], points=ev["points"], supports=ev["supports"], note=ev["note"])
@@ -144,7 +146,7 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
     local_review = review(graph,store,os.getenv("FC_LOCAL_MODEL"))
     review_end=time.perf_counter()
     r = fuse(store, {"fraudcopilot": __version__, "stage": "reverse-engineering", **feats.get("model_versions",{}), "tools": [x.to_dict() for x in runs]},
-             checks_completed=bool(it.ok and feats.get("parsed") and scan is not None))
+             checks_completed=bool(it.ok and feats.get("parsed") and (scan is not None or route["decision"]=="cleared")))
 
     slices = []
     if scan is not None:
@@ -153,7 +155,7 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
             for h in hh[:2]:
                 slices.append({"chain": cid, "file": f, "line": h.line, "behavior": h.behavior, "code": codescan.slice_lines(base, scan_kind, f, h.line)})
 
-    pkg = {"imported_trace": imported, "local_review": local_review, "stages": stages, "deep_graph": graph, "sha256": it.sha256, "investigation_seconds": round(time.time() - t0, 1), "risk": r.to_dict(), "tool_runs": [x.to_dict() for x in runs],
+    pkg = {"routing":route,"imported_trace": imported, "local_review": local_review, "stages": stages, "deep_graph": graph, "sha256": it.sha256, "investigation_seconds": round(time.time() - t0, 1), "risk": r.to_dict(), "tool_runs": [x.to_dict() for x in runs],
            "manifest": manifest, "assets": assets, "code_scan": {"kind": scan_kind, "files_scanned": getattr(scan, "files_scanned", 0),
            "first_party_files": getattr(scan, "first_party_files", 0), "behaviors": {k: len(v) for k, v in (scan.hits if scan else {}).items()}},
            "code_slices": slices, "features": {k: v for k, v in feats.items() if k != "urls_in_code"}, "evidence": store.to_list()}

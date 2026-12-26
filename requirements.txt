@@ -10,3 +10,5 @@ pytest==9.2.0
 qrcode==8.2
 scikit-learn==1.9.1
 publicsuffix2==2.20191221
+ruff==0.17.8
+mypy==2.5.0

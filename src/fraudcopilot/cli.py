@@ -15,6 +15,7 @@ def main():
     c = sub.add_parser("investigate", help="Full reverse-engineering investigation (JADX + Apktool + code-level rules); writes a package + report.md")
     c.add_argument("path"); c.add_argument("--out", default="reports/investigations"); c.add_argument("--model-pkl"); c.add_argument("--model", default="GB")
     c.add_argument("--lamda-root", default="data/raw/lamda/LAMDA"); c.add_argument("--no-jadx", action="store_true"); c.add_argument("--no-apktool", action="store_true")
+    c.add_argument("--deep",action="store_true",help="Request deep inspection even for a resolved fast screen")
     c.add_argument("--trace", help="Import a separately collected hash-bound trace")
     c.add_argument("--keep-workspace", action="store_true")
     listing = sub.add_parser("listing", help="Compare an annotated permission denial with a saved APK report")
@@ -41,7 +42,7 @@ def main():
         if args.model_pkl:
             from .apk.ml_score import MLScorer
             scorer = MLScorer(args.model_pkl, args.lamda_root, model=args.model)
-        res = investigate(args.path, out_root=args.out, scorer=scorer, use_jadx=not args.no_jadx, use_apktool=not args.no_apktool, keep_workspace=args.keep_workspace, trace_path=args.trace)
+        res = investigate(args.path, out_root=args.out, scorer=scorer, use_jadx=not args.no_jadx, use_apktool=not args.no_apktool, keep_workspace=args.keep_workspace, trace_path=args.trace,force_deep=args.deep)
         print(f"{res['risk']['band']} (score {res['risk']['score']}) | tools: " + ", ".join(f"{t['tool']}={'ok' if t['ok'] else 'FAILED'} ({t['seconds']}s)" for t in res["tool_runs"]))
         print(f"package: {res['package_dir']}  ->  open report.md")
         return

@@ -613,5 +613,19 @@
     "status": "informational",
     "evidence": [],
     "attack": []
+  },
+  "citizen_observation": {
+    "title": "Offline citizen evidence",
+    "plain": "Offline fields, rule indicators and model estimates support triage. Outcome and identity require independent checks.",
+    "status": "informational",
+    "attack": [],
+    "evidence": []
+  },
+  "known_bad_hash_or_domain": {
+    "title": "Exact registered indicator",
+    "plain": "The original file digest matched a published indicator. The report identifies the registry entry and source.",
+    "status": "technique-defined",
+    "attack": [],
+    "evidence": []
   }
 }

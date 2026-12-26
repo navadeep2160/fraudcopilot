@@ -1,4 +1,5 @@
 """Verify the version-controlled inputs used by the reproducible demo."""
+
 from hashlib import file_digest
 from pathlib import Path
 

@@ -1,4 +1,5 @@
 """Validate labelled inventories before using any measurements."""
+
 import csv
 import re
 from datetime import datetime, timezone
@@ -27,9 +28,15 @@ def load(path):
 def validate(rows, holdout="time"):
     if holdout not in ("time", "family", "campaign"):
         raise ValueError("Unknown holdout")
-    hashes, owners, times = set(), {}, {k: [] for k in SPLITS}
+    hashes: set[str] = set()
+    owners: dict[tuple, str] = {}
+    times: dict[str, list[tuple[datetime, datetime]]] = {k: [] for k in SPLITS}
     for row in rows:
-        if any(not str(row.get(k, "")).strip() for k in FIELDS if k not in ("family", "campaign", "signer_sha256")):
+        if any(
+            not str(row.get(k, "")).strip()
+            for k in FIELDS
+            if k not in ("family", "campaign", "signer_sha256")
+        ):
             raise ValueError("Missing required metadata")
         sha, split, signer = row["sha256"], row["split"], row["signer_sha256"]
         if not DIGEST.fullmatch(sha) or sha in hashes or split not in SPLITS:
@@ -37,11 +44,18 @@ def validate(rows, holdout="time"):
         if signer and not DIGEST.fullmatch(signer):
             raise ValueError("Invalid signer digest")
         hashes.add(sha)
-        seen, collected = instant(row["first_seen_date"]), instant(row["collection_date"])
+        seen, collected = (
+            instant(row["first_seen_date"]),
+            instant(row["collection_date"]),
+        )
         if collected < seen or str(row["label"]) not in ("0", "1"):
             raise ValueError("Invalid dates or label")
         times[split].append((seen, collected))
-        if holdout in ("family", "campaign") and str(row["label"]) == "1" and not row.get(holdout):
+        if (
+            holdout in ("family", "campaign")
+            and str(row["label"]) == "1"
+            and not row.get(holdout)
+        ):
             raise ValueError("Missing positive holdout group")
         groups = [("package", row["package"]), ("campaign", row.get("campaign"))]
         if holdout == "family":
@@ -54,7 +68,9 @@ def validate(rows, holdout="time"):
     if not all(times.values()):
         raise ValueError("Need fit, calibration and test partitions")
     for left, right in zip(SPLITS, SPLITS[1:]):
-        if max(collected for _, collected in times[left]) >= min(seen for seen, _ in times[right]):
+        if max(collected for _, collected in times[left]) >= min(
+            seen for seen, _ in times[right]
+        ):
             raise ValueError("Temporal leakage between partitions")
     return rows
 
@@ -66,5 +82,7 @@ def assign(rows, fit_end, calibration_end, holdout="time"):
     out = []
     for row in rows:
         t = instant(row["first_seen_date"])
-        out.append(dict(row, split="fit" if t < a else "calibration" if t < b else "test"))
+        out.append(
+            dict(row, split="fit" if t < a else "calibration" if t < b else "test")
+        )
     return validate(out, holdout)

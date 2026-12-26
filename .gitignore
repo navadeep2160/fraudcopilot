@@ -33,3 +33,4 @@ models/*
 results/generated/
 .mypy_cache/
 .ruff_cache/
+results/test.xml

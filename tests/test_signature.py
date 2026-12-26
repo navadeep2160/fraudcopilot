@@ -1,7 +1,6 @@
 import base64
 import os
 import shutil
-import subprocess
 from pathlib import Path
 import pytest
 from fraudcopilot.evidence import EvidenceStore
@@ -15,7 +14,10 @@ def test_missing_apksigner(tmp_path, monkeypatch):
     assert store.all()[0].type == "failure"
 
 
-@pytest.mark.skipif(not (os.getenv("FC_APKSIGNER") or shutil.which("apksigner")), reason="Android SDK apksigner unavailable")
+@pytest.mark.skipif(
+    not (os.getenv("FC_APKSIGNER") or shutil.which("apksigner")),
+    reason="Android SDK apksigner unavailable",
+)
 def test_real_original_signature(tmp_path):
     data = base64.b64decode(Path("tests/fixtures/inventory.b64").read_text())
     target = tmp_path / "app.apk"

@@ -17,4 +17,6 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y apksigner
       - run: make setup
       - run: make test
+      - run: make quality
       - run: make reproduce
+      - run: make status
