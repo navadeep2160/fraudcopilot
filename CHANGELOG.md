@@ -13,3 +13,5 @@ Started from main at a9865f8. Pin the environment, verify demo inputs, run local
 - Validate dated group splits and export calibrated-policy evaluation. Verification: 55 passed, 4 skipped in 5.68s.
 
 - Inventory supplied APKs with verified provenance and record benign download hashes. Verification: 56 passed, 4 skipped in 6.48s.
+
+- Version APK feature vocabulary and verify paired extraction. Verification: 58 passed, 4 skipped in 7.84s.

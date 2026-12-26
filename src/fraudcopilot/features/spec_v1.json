@@ -1,0 +1,545 @@
+{
+  "version": 1,
+  "features": [
+    {
+      "name": "ACCESS_COARSE_LOCATION",
+      "token": "android.permission.ACCESS_COARSE_LOCATION",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "ACCESS_FINE_LOCATION",
+      "token": "android.permission.ACCESS_FINE_LOCATION",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "ACCESS_LOCATION_EXTRA_COMMANDS",
+      "token": "android.permission.ACCESS_LOCATION_EXTRA_COMMANDS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "ACCESS_NETWORK_STATE",
+      "token": "android.permission.ACCESS_NETWORK_STATE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "ACCESS_WIFI_STATE",
+      "token": "android.permission.ACCESS_WIFI_STATE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "AUTHENTICATE_ACCOUNTS",
+      "token": "android.permission.AUTHENTICATE_ACCOUNTS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "BATTERY_STATS",
+      "token": "android.permission.BATTERY_STATS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "BIND_ACCESSIBILITY_SERVICE",
+      "token": "android.permission.BIND_ACCESSIBILITY_SERVICE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "BIND_DEVICE_ADMIN",
+      "token": "android.permission.BIND_DEVICE_ADMIN",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "BIND_VPN_SERVICE",
+      "token": "android.permission.BIND_VPN_SERVICE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "BLUETOOTH",
+      "token": "android.permission.BLUETOOTH",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "BLUETOOTH_ADMIN",
+      "token": "android.permission.BLUETOOTH_ADMIN",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "BODY_SENSORS",
+      "token": "android.permission.BODY_SENSORS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "BROADCAST_SMS",
+      "token": "android.permission.BROADCAST_SMS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "BROADCAST_STICKY",
+      "token": "android.permission.BROADCAST_STICKY",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "CALL_PHONE",
+      "token": "android.permission.CALL_PHONE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "CAMERA",
+      "token": "android.permission.CAMERA",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "CHANGE_NETWORK_STATE",
+      "token": "android.permission.CHANGE_NETWORK_STATE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "CHANGE_WIFI_MULTICAST_STATE",
+      "token": "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "CHANGE_WIFI_STATE",
+      "token": "android.permission.CHANGE_WIFI_STATE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "DISABLE_KEYGUARD",
+      "token": "android.permission.DISABLE_KEYGUARD",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "EXPAND_STATUS_BAR",
+      "token": "android.permission.EXPAND_STATUS_BAR",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "GET_ACCOUNTS",
+      "token": "android.permission.GET_ACCOUNTS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "GET_PACKAGE_SIZE",
+      "token": "android.permission.GET_PACKAGE_SIZE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "GET_TASKS",
+      "token": "android.permission.GET_TASKS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "INSTALL_PACKAGES",
+      "token": "android.permission.INSTALL_PACKAGES",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "INTERNET",
+      "token": "android.permission.INTERNET",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "KILL_BACKGROUND_PROCESSES",
+      "token": "android.permission.KILL_BACKGROUND_PROCESSES",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "MANAGE_ACCOUNTS",
+      "token": "android.permission.MANAGE_ACCOUNTS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "MODIFY_AUDIO_SETTINGS",
+      "token": "android.permission.MODIFY_AUDIO_SETTINGS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "MODIFY_PHONE_STATE",
+      "token": "android.permission.MODIFY_PHONE_STATE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "NFC",
+      "token": "android.permission.NFC",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "PROCESS_OUTGOING_CALLS",
+      "token": "android.permission.PROCESS_OUTGOING_CALLS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "READ_CALENDAR",
+      "token": "android.permission.READ_CALENDAR",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "READ_CALL_LOG",
+      "token": "android.permission.READ_CALL_LOG",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "READ_CONTACTS",
+      "token": "android.permission.READ_CONTACTS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "READ_EXTERNAL_STORAGE",
+      "token": "android.permission.READ_EXTERNAL_STORAGE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "READ_LOGS",
+      "token": "android.permission.READ_LOGS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "READ_PHONE_STATE",
+      "token": "android.permission.READ_PHONE_STATE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "READ_SMS",
+      "token": "android.permission.READ_SMS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "READ_SYNC_SETTINGS",
+      "token": "android.permission.READ_SYNC_SETTINGS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "READ_SYNC_STATS",
+      "token": "android.permission.READ_SYNC_STATS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "RECEIVE_BOOT_COMPLETED",
+      "token": "android.permission.RECEIVE_BOOT_COMPLETED",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "RECEIVE_MMS",
+      "token": "android.permission.RECEIVE_MMS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "RECEIVE_SMS",
+      "token": "android.permission.RECEIVE_SMS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "RECEIVE_WAP_PUSH",
+      "token": "android.permission.RECEIVE_WAP_PUSH",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "RECORD_AUDIO",
+      "token": "android.permission.RECORD_AUDIO",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "REORDER_TASKS",
+      "token": "android.permission.REORDER_TASKS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "SEND_SMS",
+      "token": "android.permission.SEND_SMS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "SET_TIME_ZONE",
+      "token": "android.permission.SET_TIME_ZONE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "SET_WALLPAPER",
+      "token": "android.permission.SET_WALLPAPER",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "SYSTEM_ALERT_WINDOW",
+      "token": "android.permission.SYSTEM_ALERT_WINDOW",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "USE_CREDENTIALS",
+      "token": "android.permission.USE_CREDENTIALS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "USE_FINGERPRINT",
+      "token": "android.permission.USE_FINGERPRINT",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "USE_SIP",
+      "token": "android.permission.USE_SIP",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "VIBRATE",
+      "token": "android.permission.VIBRATE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "WAKE_LOCK",
+      "token": "android.permission.WAKE_LOCK",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "WRITE_CALENDAR",
+      "token": "android.permission.WRITE_CALENDAR",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "WRITE_CALL_LOG",
+      "token": "android.permission.WRITE_CALL_LOG",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "WRITE_CONTACTS",
+      "token": "android.permission.WRITE_CONTACTS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "WRITE_EXTERNAL_STORAGE",
+      "token": "android.permission.WRITE_EXTERNAL_STORAGE",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "WRITE_SETTINGS",
+      "token": "android.permission.WRITE_SETTINGS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "WRITE_SMS",
+      "token": "android.permission.WRITE_SMS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "WRITE_SYNC_SETTINGS",
+      "token": "android.permission.WRITE_SYNC_SETTINGS",
+      "group": "RequestedPermissionList",
+      "definition": "Declared in the original Android manifest"
+    },
+    {
+      "name": "Landroid/content/pm/PackageManager;->getInstalledApplications",
+      "token": "Landroid/content/pm/PackageManager.getInstalledApplications",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/content/pm/PackageManager;->getInstalledPackages",
+      "token": "Landroid/content/pm/PackageManager.getInstalledPackages",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/hardware/Camera;->open",
+      "token": "Landroid/hardware/Camera.open",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/hardware/Camera;->takePicture",
+      "token": "Landroid/hardware/Camera.takePicture",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/media/AudioRecord;->startRecording",
+      "token": "Landroid/media/AudioRecord.startRecording",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/SmsManager;->sendMultipartTextMessage",
+      "token": "Landroid/telephony/SmsManager.sendMultipartTextMessage",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/SmsManager;->sendTextMessage",
+      "token": "Landroid/telephony/SmsManager.sendTextMessage",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/TelephonyManager;->getCellLocation",
+      "token": "Landroid/telephony/TelephonyManager.getCellLocation",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/TelephonyManager;->getDeviceId",
+      "token": "Landroid/telephony/TelephonyManager.getDeviceId",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/TelephonyManager;->getLine1Number",
+      "token": "Landroid/telephony/TelephonyManager.getLine1Number",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/TelephonyManager;->getNetworkCountryIso",
+      "token": "Landroid/telephony/TelephonyManager.getNetworkCountryIso",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/TelephonyManager;->getNetworkOperator",
+      "token": "Landroid/telephony/TelephonyManager.getNetworkOperator",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/TelephonyManager;->getNetworkOperatorName",
+      "token": "Landroid/telephony/TelephonyManager.getNetworkOperatorName",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/TelephonyManager;->getSimCountryIso",
+      "token": "Landroid/telephony/TelephonyManager.getSimCountryIso",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/TelephonyManager;->getSimOperator",
+      "token": "Landroid/telephony/TelephonyManager.getSimOperator",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/TelephonyManager;->getSimOperatorName",
+      "token": "Landroid/telephony/TelephonyManager.getSimOperatorName",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Landroid/telephony/TelephonyManager;->getSimSerialNumber",
+      "token": "Landroid/telephony/TelephonyManager.getSimSerialNumber",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Lcom/google/android/gms/location/LocationClient;->getLastLocation",
+      "token": "Lcom/google/android/gms/location/LocationClient.getLastLocation",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Ldalvik/system/DexClassLoader;->loadClass",
+      "token": "Ldalvik/system/DexClassLoader.loadClass",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Ljava/lang/Runtime;->exec",
+      "token": "Ljava/lang/Runtime.exec",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Ljava/lang/System;->load",
+      "token": "Ljava/lang/System.load",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Ljava/lang/System;->loadLibrary",
+      "token": "Ljava/lang/System.loadLibrary",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Ljava/lang/reflect/Method;->invoke",
+      "token": "Ljava/lang/reflect/Method.invoke",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Ljava/net/URL;->openConnection",
+      "token": "Ljava/net/URL.openConnection",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Ljavax/crypto/Cipher;->doFinal",
+      "token": "Ljavax/crypto/Cipher.doFinal",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    },
+    {
+      "name": "Lorg/apache/http/impl/client/DefaultHttpClient;->execute",
+      "token": "Lorg/apache/http/impl/client/DefaultHttpClient.execute",
+      "group": "SuspiciousApiList",
+      "definition": "Present in a readable DEX method table"
+    }
+  ]
+}
