@@ -16,7 +16,15 @@ def main():
     c.add_argument("path"); c.add_argument("--out", default="reports/investigations"); c.add_argument("--model-pkl"); c.add_argument("--model", default="GB")
     c.add_argument("--lamda-root", default="data/raw/lamda/LAMDA"); c.add_argument("--no-jadx", action="store_true"); c.add_argument("--no-apktool", action="store_true")
     c.add_argument("--keep-workspace", action="store_true")
+    listing = sub.add_parser("listing", help="Compare an annotated permission denial with a saved APK report")
+    for field in ("listing", "quote", "permission", "report"):
+        listing.add_argument(field)
     args = ap.parse_args()
+    if args.cmd == "listing":
+        from pathlib import Path
+        from .shield.listing_claim import compare
+        print(json.dumps(compare(args.listing, args.quote, args.permission, json.loads(Path(args.report).read_text())), indent=2))
+        return
     if args.cmd == "investigate":
         from .re.investigate import investigate
         scorer = None

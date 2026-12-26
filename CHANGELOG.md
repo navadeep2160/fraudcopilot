@@ -7,3 +7,5 @@ Started from main at a9865f8. Pin the environment, verify demo inputs, run local
 - Add reproducible demo and fail closed on protected archive entries. Verification: 42 passed, 4 skipped in 5.01s.
 
 - Verify original APK signatures with Android SDK apksig. Verification: 44 passed, 4 skipped in 7.88s.
+
+- Compare annotated listing denials with linked manifest declarations. Verification: 48 passed, 4 skipped in 6.57s.
