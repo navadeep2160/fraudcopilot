@@ -15,3 +15,5 @@ Started from main at a9865f8. Pin the environment, verify demo inputs, run local
 - Inventory supplied APKs with verified provenance and record benign download hashes. Verification: 56 passed, 4 skipped in 6.48s.
 
 - Version APK feature vocabulary and verify paired extraction. Verification: 58 passed, 4 skipped in 7.84s.
+
+- Fit and compare calibrated estimators on governed training and holdout blocks. Verification: 60 passed, 4 skipped in 5.97s.
