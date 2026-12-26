@@ -29,3 +29,5 @@ Started from main at a9865f8. Pin the environment, verify demo inputs, run local
 - Add bounded local model reading, optional ASTs and case-grounded citation voting. Verification: 67 passed, 4 skipped in 9.12s.
 
 - Validate and attach supplied trace observations to the matching APK. Verification: 68 passed, 4 skipped in 10.32s.
+
+- Connect offline citizen modules, grouped URL and message training, and dated recovery references. Verification: 73 passed, 4 skipped in 10.82s.

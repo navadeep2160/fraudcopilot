@@ -20,7 +20,16 @@ def main():
     listing = sub.add_parser("listing", help="Compare an annotated permission denial with a saved APK report")
     for field in ("listing", "quote", "permission", "report"):
         listing.add_argument(field)
+    citizen = sub.add_parser("citizen", help="Check a local citizen case")
+    citizen.add_argument("kind",choices=("url","message","qr","upi","offer","recovery"))
+    citizen.add_argument("value")
+    citizen.add_argument("--language",choices=("en","hi","te","hinglish"))
     args = ap.parse_args()
+    if args.cmd=="citizen":
+        from .shield.citizen import assess,offer,recovery
+        result=offer(args.value) if args.kind=="offer" else recovery(args.value) if args.kind=="recovery" else assess(args.kind,args.value,args.language)
+        print(json.dumps(result,indent=2,ensure_ascii=False))
+        return
     if args.cmd == "listing":
         from pathlib import Path
         from .shield.listing_claim import compare

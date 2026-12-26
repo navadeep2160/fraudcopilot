@@ -24,6 +24,13 @@ def decode_image(path: str) -> list:
     if not out:
         t, _, _ = det.detectAndDecode(img)
         out = [t] if t else []
+    if not out:
+        inverse = cv2.bitwise_not(img)
+        ok, texts, _, _ = det.detectAndDecodeMulti(inverse)
+        out = [t for t in texts if t] if ok else []
+        if not out:
+            text, _, _ = det.detectAndDecode(inverse)
+            out = [text] if text else []
     return out
 
 
