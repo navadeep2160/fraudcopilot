@@ -18,7 +18,9 @@ def read_graph(path):
     from androguard.misc import AnalyzeAPK
     from loguru import logger
     logger.remove()
-    _,_,analysis=AnalyzeAPK(str(path))
+    _,dex_files,analysis=AnalyzeAPK(str(path))
+    from androguard.decompiler.decompiler import DecompilerDAD
+    dad=DecompilerDAD(dex_files[0],analysis) if dex_files else None
     graph={}
     sites=0
     for item in analysis.get_methods():
@@ -46,6 +48,15 @@ def read_graph(path):
                 break
             blocks.append({"start":block.start,"end":block.end,"successors":sorted(c[2].start for c in block.childs)})
         graph[node]={"calls":calls,"instructions":instructions,"cfg":blocks,"byte_length":offset}
+        graph[node]["ast_status"]="outside small-method budget"
+        if dad and len(graph)<=8 and 0<offset<=200:
+            try:
+                ast=dad.get_ast_method(method)
+                if len(json.dumps(ast))<=5000:
+                    graph[node]["ast"]=ast
+                    graph[node]["ast_status"]="available"
+            except Exception:
+                graph[node]["ast_status"]="reconstruction unavailable"
     return graph
 
 

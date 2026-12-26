@@ -25,3 +25,5 @@ Started from main at a9865f8. Pin the environment, verify demo inputs, run local
 - Record accessibility XML and bounded pre-install metadata evidence. Verification: 64 passed, 4 skipped in 12.27s.
 
 - Cap combined model contributions and distinguish review, flag and clear outcomes. Verification: 66 passed, 4 skipped in 16.84s.
+
+- Add bounded local model reading, optional ASTs and case-grounded citation voting. Verification: 67 passed, 4 skipped in 9.12s.
