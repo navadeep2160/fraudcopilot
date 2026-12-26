@@ -1,0 +1,26 @@
+{
+  "apk": {
+    "data_sha256": "affc0a17a9536e47c8e29335193f14aa2dad94d00ababf25f561fc71414e6cd5",
+    "model_sha256": "df8ff722352daa420a4f91a025b421e557e2ca4954a3d2c31f991a97f89283eb",
+    "task": "historical malware profiles",
+    "training_examples": 277
+  },
+  "message": {
+    "data_sha256": "1c49b872ef562542e8318be5614c336542e4c21292ef35ee2be6f84aa53ae239",
+    "model_sha256": "1143338db1b46a3394100a4462d41fbe6126c999ad6e302068f9f1aefacfb97b",
+    "task": "historical English spam",
+    "training_examples": 490
+  },
+  "support": {
+    "data_sha256": "d5f179e7075168aeb96f46fe8a581e67fdc60918683fc65a7bed38b11c194ccf",
+    "model_sha256": "fa2757090ad50c00e35efc3e6240cf165b083b83fa268d86139d77070489519b",
+    "task": "English banking support topic",
+    "training_examples": 9945
+  },
+  "url": {
+    "data_sha256": "8470f21a5d363a57f0a2c136577d28d71b4cfaa69e41ae6bac031c194bcb59d6",
+    "model_sha256": "dcc58057fe1111d69df5ba7ba38aeb2ae2769f1c8a831dd46e7861b735cad1d5",
+    "task": "historical phishing URL resemblance",
+    "training_examples": 302
+  }
+}

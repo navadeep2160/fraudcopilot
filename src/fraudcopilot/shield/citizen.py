@@ -22,6 +22,17 @@ def assess(kind,value,language=None):
                 row["result"]["model"]=signal("url",row["payload"])
     else:
         raise ValueError("Unsupported input")
+    from ..features.reference import reference
+    if kind in ("url","message"):
+        extra=reference(kind,value,language)
+        if extra:
+            result["historical_reference"]=extra
+    if kind=="qr":
+        for row in result.get("codes",[]):
+            if row["result"].get("kind")=="url":
+                extra=reference("url",row["payload"])
+                if extra:
+                    row["result"]["historical_reference"]=extra
     return result
 
 
@@ -43,7 +54,8 @@ def recovery(incident,as_of=None):
              ("upi_dispute","Use the grievance option in the participating bank’s UPI app for this transaction.",
               "https://www.npci.org.in/what-we-do/upi/faqs")]
     checked=date(2026,12,26)
-    return {"incident":incident,"as_of":today.isoformat(),"steps":[
+    from ..features.reference import reference
+    return {"topic_suggestion":reference("support",incident), "incident":incident,"as_of":today.isoformat(),"steps":[
         {"text":text,"source":source,"source_checked_on":checked.isoformat(),"human_verified_on":None,
          "review":"human source review pending","stale":(today-checked).days>90 or today<checked}
         for kind,text,source in sources if kind==incident],

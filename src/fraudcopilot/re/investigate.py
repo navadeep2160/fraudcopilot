@@ -70,6 +70,7 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
     wdir, odir = work / sha12, Path(out_root) / sha12
     odir.mkdir(parents=True, exist_ok=True)
 
+    deep_start = time.perf_counter()
     stages = {}
     graph = {"methods": {}, "witnesses": []}
     if it.ok:
@@ -132,14 +133,17 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
                 store.add("static", ev["type"], ev["value"], location=ev["location"], points=ev["points"], supports=ev["supports"], note=ev["note"])
         except Exception as e:
             store.add("rule", "failure", "Knowledge-base checks failed: " + type(e).__name__, location="kb")
+    deep_end=time.perf_counter()
     imported = {"status":"not supplied"}
     if trace_path:
         from ..dyn.trace_import import attach
         imported = attach(trace_path,it.sha256,store)
+    trace_end=time.perf_counter()
     from ..llm import review
     import os
     local_review = review(graph,store,os.getenv("FC_LOCAL_MODEL"))
-    r = fuse(store, {"fraudcopilot": __version__, "stage": "reverse-engineering", "tools": [x.to_dict() for x in runs]},
+    review_end=time.perf_counter()
+    r = fuse(store, {"fraudcopilot": __version__, "stage": "reverse-engineering", **feats.get("model_versions",{}), "tools": [x.to_dict() for x in runs]},
              checks_completed=bool(it.ok and feats.get("parsed") and scan is not None))
 
     slices = []
@@ -153,7 +157,10 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
            "manifest": manifest, "assets": assets, "code_scan": {"kind": scan_kind, "files_scanned": getattr(scan, "files_scanned", 0),
            "first_party_files": getattr(scan, "first_party_files", 0), "behaviors": {k: len(v) for k, v in (scan.hits if scan else {}).items()}},
            "code_slices": slices, "features": {k: v for k, v in feats.items() if k != "urls_in_code"}, "evidence": store.to_list()}
-    for name, obj in (("manifest.json", manifest), ("permissions.json", manifest.get("permissions", [])), ("components.json", manifest.get("components", {})),
+    pkg["tier_seconds"]={**feats.get("tier_seconds",{}),"2":deep_end-deep_start,"3":trace_end-deep_end,"4":review_end-trace_end}
+    pkg["claim_details"] = {key:{**detail,"sources":[kb.sources().get(row["source"],{}) for row in detail.get("evidence",[])]}
+                           for key,detail in kb.claims().items() if any(e.supports==key for e in store.all())}
+    for name, obj in (("report.json",pkg),("manifest.json", manifest), ("permissions.json", manifest.get("permissions", [])), ("components.json", manifest.get("components", {})),
                       ("embedded_assets.json", assets), ("tool_runs.json", pkg["tool_runs"]), ("code_findings.json", {"summary": pkg["code_scan"], "slices": slices}),
                       ("evidence.json", pkg["evidence"]), ("risk_assessment.json", pkg["risk"]), ("final_investigation_report.json", pkg)):
         (odir / name).write_text(json.dumps(obj, indent=2, default=str))

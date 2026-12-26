@@ -12,6 +12,7 @@
   {
     "id": "message",
     "kind": "message",
-    "value": "Your appointment reminder is ready."
+    "value": "Your appointment reminder is ready.",
+    "language": "en"
   }
 ]

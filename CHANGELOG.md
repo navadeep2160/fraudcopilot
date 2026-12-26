@@ -33,3 +33,5 @@ Started from main at a9865f8. Pin the environment, verify demo inputs, run local
 - Connect offline citizen modules, grouped URL and message training, and dated recovery references. Verification: 73 passed, 4 skipped in 10.82s.
 
 - Store cases transactionally and provide a key-protected local analyst interface. Verification: 74 passed, 4 skipped in 12.62s.
+
+- Reproduce end-to-end cases, historical weights, evaluation tables and analyst study inputs. Verification: 75 passed, 4 skipped in 15.97s.
