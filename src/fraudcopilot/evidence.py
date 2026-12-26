@@ -22,6 +22,7 @@ class Evidence:
     attck: Optional[str] = None   # ATT&CK Mobile id kept as DATA (verify ids against attack.mitre.org)
     supports: str = ""     # claim it supports, e.g. "otp_interception", "payload_not_observed"
     note: str = ""
+    stage: str = "root"
 
 
 class EvidenceStore:

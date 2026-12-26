@@ -70,8 +70,11 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
     wdir, odir = work / sha12, Path(out_root) / sha12
     odir.mkdir(parents=True, exist_ok=True)
 
+    stages = {}
     graph = {"methods": {}, "witnesses": []}
     if it.ok:
+        from .stages import inspect
+        stages = inspect(it.quarantine_path, store, scorer=scorer)
         from .callgraph import apply
         graph = apply(it.quarantine_path, store)
         try:
@@ -135,7 +138,7 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
             for h in hh[:2]:
                 slices.append({"chain": cid, "file": f, "line": h.line, "behavior": h.behavior, "code": codescan.slice_lines(base, scan_kind, f, h.line)})
 
-    pkg = {"deep_graph": graph, "sha256": it.sha256, "investigation_seconds": round(time.time() - t0, 1), "risk": r.to_dict(), "tool_runs": [x.to_dict() for x in runs],
+    pkg = {"stages": stages, "deep_graph": graph, "sha256": it.sha256, "investigation_seconds": round(time.time() - t0, 1), "risk": r.to_dict(), "tool_runs": [x.to_dict() for x in runs],
            "manifest": manifest, "assets": assets, "code_scan": {"kind": scan_kind, "files_scanned": getattr(scan, "files_scanned", 0),
            "first_party_files": getattr(scan, "first_party_files", 0), "behaviors": {k: len(v) for k, v in (scan.hits if scan else {}).items()}},
            "code_slices": slices, "features": {k: v for k, v in feats.items() if k != "urls_in_code"}, "evidence": store.to_list()}

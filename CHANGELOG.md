@@ -19,3 +19,5 @@ Started from main at a9865f8. Pin the environment, verify demo inputs, run local
 - Fit and compare calibrated estimators on governed training and holdout blocks. Verification: 60 passed, 4 skipped in 5.97s.
 
 - Attach bounded DEX call paths, instructions and control-flow blocks to investigations. Verification: 61 passed, 4 skipped in 5.71s.
+
+- Trace readable nested stages and refer opaque entries under shared inspection limits. Verification: 63 passed, 4 skipped in 15.15s.
