@@ -564,5 +564,12 @@
         "note": "Indicator tables: hash, certificates, package names, component, Firebase values."
       }
     ]
+  },
+  "apk_signature": {
+    "title": "APK signature verification",
+    "plain": "A verified signature binds the app bytes to a signer. Publisher identity requires independent evidence.",
+    "status": "technique-defined",
+    "attack": [],
+    "evidence": []
   }
 }

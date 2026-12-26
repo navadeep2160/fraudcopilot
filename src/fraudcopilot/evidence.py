@@ -6,7 +6,7 @@ from typing import Optional
 SOURCES = {"static", "dynamic", "ti", "llm", "ml", "rule", "kb"}
 TYPES = {
     "permission", "api", "url", "domain", "channel", "lure", "component",
-    "dropper", "entropy", "rule_hit", "model_score", "kb_conflict", "failure",
+    "dropper", "entropy", "rule_hit", "metadata", "scenario", "model_score", "kb_conflict", "failure",
 }
 
 

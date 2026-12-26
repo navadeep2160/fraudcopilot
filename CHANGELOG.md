@@ -5,3 +5,5 @@
 Started from main at a9865f8. Pin the environment, verify demo inputs, run local checks in CI and keep original APK bytes intact. Replace legacy concealed-content recovery assertions with tests for explicit referral. Existing historical reports remain separate from generated results.
 
 - Add reproducible demo and fail closed on protected archive entries. Verification: 42 passed, 4 skipped in 5.01s.
+
+- Verify original APK signatures with Android SDK apksig. Verification: 44 passed, 4 skipped in 7.88s.

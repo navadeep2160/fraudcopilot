@@ -7,6 +7,7 @@ from .apk.intake import intake
 from .apk.dropper import scan_apk_entries
 from .apk.extract import extract
 from .apk.repair import repaired_path
+from .re.signature import verify
 
 
 def analyse_text(text: str) -> dict:
@@ -25,6 +26,7 @@ def run_apk_stages(s: EvidenceStore, path: str, quarantine: str = "quarantine", 
     if it.ok:
         scan_apk_entries(it.quarantine_path, s)
         feats = extract(repaired_path(it.quarantine_path), s)
+        feats["signature"] = verify(it.quarantine_path, s)
         if scorer is not None:
             feats["ml_score"] = scorer.score(repaired_path(it.quarantine_path), s)
     return it, feats

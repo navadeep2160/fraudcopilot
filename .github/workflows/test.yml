@@ -14,6 +14,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - run: sudo apt-get update && sudo apt-get install -y apksigner
       - run: make setup
       - run: make test
       - run: make reproduce
