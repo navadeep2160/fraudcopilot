@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraud Copilot · Local review</title><main><h1>Fraud Copilot</h1>
+<form id="caseform"><p><label>Local access key <input id="key" type="password" required autocomplete="off"></label></p>
+<label>Case type <select id="kind"><option value="url">Website</option><option value="apk">APK file</option><option value="qr">QR image</option><option value="upi">UPI instruction</option><option value="message">Message</option><option value="offer">Offer</option><option value="recovery">Recovery topic</option></select></label>
+<p><label id="textlabel">Submitted text <textarea id="value" rows="3"></textarea></label>
+<label id="filelabel" hidden>Local file <input id="file" type="file"></label></p>
+<label id="topiclabel" hidden>Incident <select id="topic"><option value="financial_fraud">Suspected financial fraud</option><option value="upi_dispute">UPI dispute</option></select></label>
+<label id="langlabel" hidden>Message language <select id="lang"><option>en</option><option>hi</option><option>te</option><option>hinglish</option></select></label>
+<button>Assess and save</button> <button id="queue" type="button">Review queue</button></form>
+<pre id="out" aria-live="polite"></pre></main><script>
+const el=id=>document.getElementById(id);
+el("kind").onchange=()=>{let k=el("kind").value,f=["apk","qr"].includes(k);el("filelabel").hidden=!f;el("textlabel").hidden=f||k==="recovery";el("topiclabel").hidden=k!=="recovery";el("langlabel").hidden=k!=="message"};
+async function send(path,d){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Case-Key":el("key").value},body:JSON.stringify(d)});if(!r.ok)throw Error("Request failed ("+r.status+")");el("out").textContent=JSON.stringify(await r.json(),null,2)}
+el("caseform").onsubmit=async e=>{e.preventDefault();try{let k=el("kind").value,d={kind:k,value:k==="recovery"?el("topic").value:el("value").value,language:el("lang").value};if(["apk","qr"].includes(k)){let f=el("file").files[0];if(!f||f.size>8388608)throw Error("Select a file up to 8 MiB");d.file=await new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]);r.onerror=fail;r.readAsDataURL(f)})}await send("/assess",d)}catch(x){el("out").textContent=x.message}};
+el("queue").onclick=()=>send("/queue",{}).catch(x=>el("out").textContent=x.message);
+</script></html>
