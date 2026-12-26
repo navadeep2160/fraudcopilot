@@ -578,5 +578,19 @@
     "status": "technique-defined",
     "attack": [],
     "evidence": []
+  },
+  "metadata_review": {
+    "title": "Metadata Review",
+    "plain": "Registry reuse or a repeated component can prioritise a review.",
+    "status": "informational",
+    "attack": [],
+    "evidence": []
+  },
+  "accessibility_configuration": {
+    "title": "Accessibility Configuration",
+    "plain": "The XML records a declared service setting. An omitted field remains unknown.",
+    "status": "informational",
+    "attack": [],
+    "evidence": []
   }
 }

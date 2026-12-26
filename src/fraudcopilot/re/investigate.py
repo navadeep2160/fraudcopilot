@@ -82,6 +82,10 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
         except Exception as e:
             store.add("rule", "failure", f"Manifest inspection failed: {type(e).__name__}", location="manifest")
         try:
+            from ..metadata import screen
+            from ..re.identity import load_registry
+            registry = [dict(record, brand=brand) for brand, records in load_registry().items() for record in records if isinstance(record, dict)]
+            feats["metadata"] = screen(it.quarantine_path, manifest, feats.get("signature", {}), store, registry)
             assets = assets_inventory(it.quarantine_path)
         except Exception as e:
             store.add("rule", "failure", f"Asset inventory failed: {type(e).__name__}", location="assets")
