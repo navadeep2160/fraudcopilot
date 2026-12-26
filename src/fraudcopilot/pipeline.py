@@ -27,6 +27,8 @@ def run_apk_stages(s: EvidenceStore, path: str, quarantine: str = "quarantine", 
         scan_apk_entries(it.quarantine_path, s)
         feats = extract(repaired_path(it.quarantine_path), s)
         feats["signature"] = verify(it.quarantine_path, s)
+        if scorer is None:
+            s.add("ml", "failure", "Trained deployment model unavailable", location="ml")
         if scorer is not None:
             feats["ml_score"] = scorer.score(repaired_path(it.quarantine_path), s)
     return it, feats

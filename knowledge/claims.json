@@ -592,5 +592,19 @@
     "status": "informational",
     "attack": [],
     "evidence": []
+  },
+  "assessment_gap": {
+    "title": "Assessment Gap",
+    "plain": "A required check could not complete. The failure limits coverage.",
+    "status": "unsourced",
+    "attack": [],
+    "evidence": []
+  },
+  "heuristic_indicator": {
+    "title": "Heuristic Indicator",
+    "plain": "A local rule assigned provisional points. Its specificity remains unmeasured.",
+    "status": "unsourced",
+    "attack": [],
+    "evidence": []
   }
 }

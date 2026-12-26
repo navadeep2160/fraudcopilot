@@ -34,6 +34,14 @@ class EvidenceStore:
             raise ValueError(f"bad source {source!r}")
         if type not in TYPES:
             raise ValueError(f"bad type {type!r}")
+        from math import isfinite
+        for k, default, limit in (("confidence",1.,1.),("points",0.,100.)):
+            v=float(kw.get(k,default))
+            if not isfinite(v) or not 0 <= v <= limit:
+                raise ValueError(f"Invalid {k}")
+        if kw.get("points",0)>0 and not kw.get("supports"):
+            kw["supports"] = "assessment_gap" if type=="failure" else "heuristic_indicator"
+        kw.setdefault("location", source)
         ev = Evidence(id=f"E-{len(self._items) + 1:04d}", source=source, type=type, value=value, **kw)
         self._items.append(ev)
         return ev

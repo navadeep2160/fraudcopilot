@@ -17,6 +17,8 @@ class RiskObject:
     uncertainty: list[str]    # why we are not sure
     guidance: list[str]
     versions: dict
+    outcome: str
+    not_observed: list[str]
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -25,7 +27,24 @@ class RiskObject:
 def fuse(store: EvidenceStore, versions: dict | None = None, checks_completed: bool = True) -> RiskObject:
     items = store.all()
     scored = [e for e in items if e.points > 0]
-    score = min(100.0, sum(e.points * e.confidence for e in scored))
+    ml = min(25.0, sum(e.points * e.confidence for e in scored if e.source=="ml"))
+    base = sum(e.points * e.confidence for e in scored if e.source!="ml")
+    import os, json, hashlib
+    from pathlib import Path
+    versions = dict(versions or {})
+    configured = os.getenv("FC_FUSION_MODEL")
+    if configured:
+        try:
+            from .train.evidence_fusion import probability, vector
+            raw = Path(configured).read_bytes()
+            model = json.loads(raw)
+            base = 100 * probability(model, vector(store.to_list()))
+            versions["fusion_model_sha256"] = hashlib.sha256(raw).hexdigest()
+            versions["fusion_data_sha256"] = model["data_sha256"]
+        except (OSError, ValueError, KeyError, TypeError):
+            store.add("ml","failure","Configured fusion unavailable",location="evidence fusion")
+            items = store.all()
+    score = min(100.0, base+ml)
     if store.has_support("known_bad_hash_or_domain"):
         score = max(score, HARD_FLOOR)
     drivers = [e.id for e in sorted(scored, key=lambda e: e.points * e.confidence, reverse=True)]
@@ -54,4 +73,6 @@ def fuse(store: EvidenceStore, versions: dict | None = None, checks_completed: b
         "Needs Verification": ["Evidence is insufficient. Verify with the official source before installing."],
         "Low-indicators": ["Few indicators found by these checks. This is NOT a guarantee of safety; install only from official sources."],
     }[band]
-    return RiskObject(band, round(score, 1), drivers, uncertainty, guidance, versions or {})
+    gaps = [f"{e.location}: {e.value}" for e in items if e.type=="failure"]
+    outcome = "escalated" if gaps or band in ("Medium","Needs Verification") else ("flagged" if band=="High" else "cleared")
+    return RiskObject(band, round(score, 1), drivers, uncertainty, guidance, versions, outcome, gaps)
