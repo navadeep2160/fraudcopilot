@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import tempfile
 from . import Cases
-from ..re.investigate import investigate
 from ..shield.citizen import assess, offer, recovery
 
 PAGE = Path(__file__).with_name("local.html")
@@ -21,13 +20,12 @@ def evaluate(data):
         raw = base64.b64decode(data["file"], validate=True)
         if not 0 < len(raw) <= 8 * 1024 * 1024:
             raise ValueError("File exceeds local upload budget")
+        if kind == "apk":
+            from ..dyn.guest import assess_apk
+            return assess_apk(raw)
         with tempfile.TemporaryDirectory() as tmp:
-            p = Path(tmp) / ("input.apk" if kind == "apk" else "input.png")
+            p = Path(tmp) / "input.png"
             p.write_bytes(raw)
-            if kind == "apk":
-                r = investigate(str(p), str(Path(tmp) / "out"), str(Path(tmp) / "work"))
-                r.pop("package_dir", None)
-                return r
             result = assess("qr", str(p))
     else:
         value = data["value"]
@@ -36,7 +34,7 @@ def evaluate(data):
         result = (
             offer(value)
             if kind == "offer"
-            else recovery(value, description=str(data.get("description", ""))[:8192])
+            else recovery(value, description=str(data.get("description", ""))[:8192], details=data.get("details") or data)
             if kind == "recovery"
             else assess(kind, value, data.get("language"))
         )

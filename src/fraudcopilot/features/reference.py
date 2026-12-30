@@ -1,6 +1,7 @@
 """Portable historical reference models. All outputs have limited task scope."""
 
 from collections import Counter
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -13,6 +14,11 @@ from scipy.special import expit
 from ..features import extract_vector, validate_model
 
 DIMS = 4096
+
+
+@lru_cache(maxsize=8)
+def _decoded_checkpoint(raw):
+    return json.loads(raw)
 
 
 def counts(text):
@@ -50,9 +56,10 @@ def reference(kind, value, language=None):
         raw = (root / (kind + ".json")).read_bytes()
         actual = hashlib.sha256(raw).hexdigest()
         entry = registry[kind]
-        if actual != entry["model_sha256"]:
+        trusted = json.loads((Path(__file__).resolve().parents[3] / "data/demo/reference_registry.json").read_text())
+        if entry != trusted.get(kind) or actual != entry["model_sha256"]:
             raise ValueError("Checkpoint digest mismatch")
-        m = json.loads(raw)
+        m = _decoded_checkpoint(raw)
         base = {
             "task": entry["task"],
             "model_sha256": actual,

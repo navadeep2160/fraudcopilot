@@ -1,0 +1,1 @@
+"""Local asynchronous intake service."""

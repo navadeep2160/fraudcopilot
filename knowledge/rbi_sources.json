@@ -1,0 +1,80 @@
+{
+  "commercial": {
+    "id": 13543,
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13543&Mode=0",
+    "title": "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Third Amendment Directions, 2026",
+    "sha256": "654bfad1e9803fef2a3692ba78656525323e2e1a82810233f151bd4e9411dcc5",
+    "retrieved": "2026-12-30",
+    "file": "13543.html",
+    "prefix": "76",
+    "scope": "reviewed operative liability and compensation provisions"
+  },
+  "small_finance": {
+    "id": 13544,
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13544&Mode=0",
+    "title": "Reserve Bank of India (Small Finance Banks - Responsible Business Conduct) Third Amendment Directions, 2026",
+    "sha256": "ea86aaea1df72be17ebea3362eedf141f3d3577d196d84bb7fdc9ce9d41639d2",
+    "retrieved": "2026-12-30",
+    "file": "13544.html",
+    "prefix": "76",
+    "scope": "reviewed operative liability and compensation provisions"
+  },
+  "payments": {
+    "id": 13545,
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13545&Mode=0",
+    "title": "Reserve Bank of India (Payments Banks - Responsible Business Conduct) Second Amendment Directions, 2026",
+    "sha256": "100e68096dde195afbd2281fc65327d2a434e98464585f464e583ebe181bfa2c",
+    "retrieved": "2026-12-30",
+    "file": "13545.html",
+    "prefix": "33",
+    "scope": "reviewed operative liability and compensation provisions"
+  },
+  "local_area": {
+    "id": 13546,
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13546&Mode=0",
+    "title": "Reserve Bank of India (Local Area Banks - Responsible Business Conduct) Third Amendment Directions, 2026",
+    "sha256": "4cfcb2dd71eb8f9ad006d7aceb5ff52ed36698e8aa18d91380b46f64681aa57d",
+    "retrieved": "2026-12-30",
+    "file": "13546.html",
+    "prefix": "16",
+    "scope": "reviewed operative liability and compensation provisions"
+  },
+  "regional_rural": {
+    "id": 13547,
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13547&Mode=0",
+    "title": "Reserve Bank of India (Regional Rural Banks - Responsible Business Conduct) Third Amendment Directions, 2026",
+    "sha256": "4d4d7b297f8b69eb472a13065ef80656dd4dd753f12a249ac59927567aefcf94",
+    "retrieved": "2026-12-30",
+    "file": "13547.html",
+    "prefix": "128",
+    "scope": "reviewed operative liability and compensation provisions"
+  },
+  "urban_cooperative": {
+    "id": 13548,
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13548&Mode=0",
+    "title": "Reserve Bank of India (Urban Co-operative Banks - Responsible Business Conduct) Third Amendment Directions, 2026",
+    "sha256": "4bab9b2c769c25419daa235737d5f69c35a5f2efbb87672cbfad76bf2490daa2",
+    "retrieved": "2026-12-30",
+    "file": "13548.html",
+    "prefix": "65.1",
+    "scope": "reviewed operative liability and compensation provisions"
+  },
+  "rural_cooperative": {
+    "id": 13549,
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13549&Mode=0",
+    "title": "Reserve Bank of India (Rural Co-operative Banks - Responsible Business Conduct) Third Amendment Directions, 2026",
+    "sha256": "07fc1eb2844ecdcf09d7ef3bb12696956cee76e3613cb1e8bb14d12081cfaf73",
+    "retrieved": "2026-12-30",
+    "file": "13549.html",
+    "prefix": "70",
+    "scope": "reviewed operative liability and compensation provisions"
+  },
+  "prior_commercial": {
+    "url": "https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13140",
+    "title": "Commercial Banks \u2013 Responsible Business Conduct Directions, 2025",
+    "file": "13140.html",
+    "retrieved": "2026-12-30",
+    "sha256": "2aea53646d0d254c5cd00e11c12b6b660cb3e373e978d8f63330435381120893",
+    "scope": "paras 67\u201372"
+  }
+}

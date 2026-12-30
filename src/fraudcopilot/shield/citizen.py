@@ -1,6 +1,7 @@
 """Citizen-facing entry points. All destinations stay offline."""
 
 from datetime import date
+import os
 import re
 from . import message, qr, upi, urlcheck
 from .learned import signal
@@ -59,7 +60,9 @@ def offer(text, report=None, quote="", permission=""):
     }
 
 
-def recovery(incident, as_of=None, description=""):
+def recovery(incident, as_of=None, description="", details=None):
+    from .rbi import assess_case
+    framework = assess_case(details) if details and details.get("transaction_date") else None
     today = as_of or date.today()
     sources = [
         (
@@ -73,10 +76,25 @@ def recovery(incident, as_of=None, description=""):
             "https://www.npci.org.in/what-we-do/upi/faqs",
         ),
     ]
-    checked = date(2026, 12, 26)
+    if incident in ("financial_fraud","upi_dispute"):
+        sources.append((incident,"Contact your bank immediately through its official fraud-reporting channel and retain the acknowledgement.", "https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13140"))
+    checked = date(2026, 12, 30)
     from ..features.reference import reference
 
+    register_path = os.getenv("FC_RECOVERY_REGISTER")
+    if register_path:
+        from .human_review import reviewed_steps
+
+        return {
+            "framework": framework,
+        "topic_suggestion": reference("support", description) if description else None,
+            "incident": incident,
+            "as_of": today.isoformat(),
+            **reviewed_steps(register_path, incident, today),
+            "compensation": "Requires case-specific human verification",
+        }
     return {
+        "framework": framework,
         "topic_suggestion": reference("support", description) if description else None,
         "incident": incident,
         "as_of": today.isoformat(),

@@ -61,6 +61,16 @@ def build(kind, result):
                 points=max(0, 25 * (2 * model["probability"] - 1)),
                 supports="citizen_observation",
             )
+        historical = r.get("historical_reference")
+        if historical:
+            versions["historical_model_sha256"] = historical.get("model_sha256")
+            store.add("ml", "model_score", historical.get("task", "Historical reference") + ": " +
+                      (format(historical["score"], ".3f") if "score" in historical else historical["status"]),
+                      location=location, supports="citizen_observation",note="Historical reference; field accuracy unmeasured.")
+        if r.get("framework"):
+            fw=r["framework"]
+            for text in [*fw["observations"], *fw["unknown"]]:
+                store.add("kb","metadata",text,location=fw.get("primary_source","RBI source review"),supports="citizen_observation")
         for step in r.get("steps", []):
             store.add(
                 "kb",

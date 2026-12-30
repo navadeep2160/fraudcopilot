@@ -1,0 +1,9 @@
+.git
+.venv
+workspace
+quarantine
+data/raw
+results/generated
+*.apk
+*.gguf
+*.pkl
