@@ -26,7 +26,10 @@ class RiskObject:
         return out
 
 
-def fuse(store: EvidenceStore, versions: dict | None = None, checks_completed: bool = True) -> RiskObject:
+_CONFIGURED = object()
+
+
+def fuse(store: EvidenceStore, versions: dict | None = None, checks_completed: bool = True, *, model_override=_CONFIGURED) -> RiskObject:
     items = store.all()
     scored = [e for e in items if e.points > 0]
     ml = min(25.0, sum(e.points * e.confidence for e in scored if e.source=="ml"))
@@ -35,7 +38,11 @@ def fuse(store: EvidenceStore, versions: dict | None = None, checks_completed: b
     from pathlib import Path
     versions = dict(versions or {})
     configured = os.getenv("FC_FUSION_MODEL")
-    if configured:
+    if model_override is not _CONFIGURED:
+        if model_override is not None:
+            from .train.evidence_fusion import probability, vector
+            base = 100 * probability(model_override, vector(store.to_list()))
+    elif configured:
         try:
             from .train.evidence_fusion import probability, vector
             raw = Path(configured).read_bytes()

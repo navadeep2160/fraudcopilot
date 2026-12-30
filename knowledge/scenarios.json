@@ -184,5 +184,80 @@
     "claim": "exfil_channel",
     "source": "https://attack.mitre.org/techniques/T1414/",
     "points": 0
+  },
+  {
+    "id": "audio-capture",
+    "family_context": "spyware",
+    "title": "Audio recording setup and recording start",
+    "first": [
+      "Landroid/media/MediaRecorder;->setAudioSource"
+    ],
+    "second": [
+      "Landroid/media/MediaRecorder;->start"
+    ],
+    "max_hops": 3,
+    "claim": "audio_capture_lead",
+    "source": "https://www.lookout.com/documents/threat-reports/lookout-discovers-monokle-threat-report.pdf",
+    "points": 0
+  },
+  {
+    "id": "device-lock",
+    "family_context": "device locker",
+    "title": "Device password-reset and lock calls",
+    "first": [
+      "Landroid/app/admin/DevicePolicyManager;->resetPassword"
+    ],
+    "second": [
+      "Landroid/app/admin/DevicePolicyManager;->lockNow"
+    ],
+    "max_hops": 3,
+    "claim": "device_lock_lead",
+    "source": "https://web-assets.esetstatic.com/wls/2016/02/Rise_of_Android_Ransomware.pdf",
+    "points": 0
+  },
+  {
+    "id": "hidden-display",
+    "family_context": "adware",
+    "title": "Component enablement change and window addition",
+    "first": [
+      "Landroid/content/pm/PackageManager;->setComponentEnabledSetting"
+    ],
+    "second": [
+      "Landroid/view/WindowManager;->addView"
+    ],
+    "max_hops": 3,
+    "claim": "hidden_display_lead",
+    "source": "https://blog.avast.com/avast-discovers-47-android-adware-apps-avast",
+    "points": 0
+  },
+  {
+    "id": "pool-uri",
+    "family_context": "cryptominer",
+    "title": "Mining-protocol string and socket connection",
+    "first": [
+      "@literal:stratum"
+    ],
+    "second": [
+      "Ljava/net/Socket;->connect"
+    ],
+    "max_hops": 3,
+    "claim": "pool_uri_lead",
+    "source": "https://securelist.com/jack-of-all-trades/83470/",
+    "points": 0
+  },
+  {
+    "id": "screen-projection",
+    "family_context": "remote access",
+    "title": "Media projection and virtual display creation",
+    "first": [
+      "Landroid/media/projection/MediaProjectionManager;->getMediaProjection"
+    ],
+    "second": [
+      "Landroid/media/projection/MediaProjection;->createVirtualDisplay"
+    ],
+    "max_hops": 3,
+    "claim": "screen_projection_lead",
+    "source": "https://www.threatfabric.com/blogs/vultur-v-for-vnc",
+    "points": 0
   }
 ]

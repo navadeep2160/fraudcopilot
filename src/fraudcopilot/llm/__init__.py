@@ -18,31 +18,30 @@ SYSTEM = (
 
 
 def local_request(model, dossier):
-    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=15)
+    backend = os.getenv("FC_LOCAL_BACKEND", "ollama")
+    if backend not in {"ollama", "llamacpp"}:
+        raise ValueError("Unknown local inference backend")
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": json.dumps(dossier)}]
+    if backend == "ollama":
+        port, path = 11434, "/api/chat"
+        payload = dict(model=model, messages=messages, stream=False, format="json",
+                       options={"temperature": 0, "num_predict": 160})
+    else:
+        port, path = 18080, "/v1/chat/completions"
+        payload = dict(model=model, messages=messages, stream=False, temperature=0,
+                       max_tokens=160, response_format={"type": "json_object"})
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=90)
     try:
-        payload = {
-            "model": model,
-            "format": "json",
-            "stream": False,
-            "options": {"temperature": 0},
-            "messages": [
-                {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": json.dumps(dossier, ensure_ascii=True)},
-            ],
-        }
-        conn.request(
-            "POST",
-            "/api/chat",
-            json.dumps(payload),
-            {"Content-Type": "application/json"},
-        )
+        conn.request("POST", path, json.dumps(payload), {"Content-Type": "application/json"})
         response = conn.getresponse()
         if response.status != 200:
-            raise ValueError("Local model unavailable")
+            raise ValueError(f"Local model returned HTTP {response.status}")
         raw = response.read(65537)
         if len(raw) > 65536:
             raise ValueError("Model response exceeds limit")
-        return json.loads(json.loads(raw)["message"]["content"])
+        result = json.loads(raw)
+        reply = result["message"] if backend == "ollama" else result["choices"][0]["message"]
+        return json.loads(reply["content"])
     finally:
         conn.close()
 
@@ -115,7 +114,7 @@ def read_tool(op, method, offset, methods):
     }
 
 
-def review(graph, store, model=None, request=local_request, runs=3):
+def review(graph, store, model=None, request=local_request, runs=3, ballots=None):
     if not model:
         return {"status": "disabled", "claims": [], "reads": 0}
     if not 3 <= runs <= 5:
@@ -141,16 +140,21 @@ def review(graph, store, model=None, request=local_request, runs=3):
         for i, m, o in sorted(allowed)
         if i in ids
     ]
+    exposed = {(s["evidence_id"], s["method"], s["offset"]) for s in sites[:48]}
+    preview = methods[order[0]].get("instructions", [])[:3]
+    complete = 0
     votes: Counter[tuple[str, str, int]] = Counter()
     reads = rejected = 0
     try:
         for _ in range(runs):
             history: list[dict] = []
+            ballot = None
             for _ in range(4):
                 msg = request(
                     model,
                     {
                         "methods": order,
+                        "untrusted_preview": {"method": order[0], "instructions": preview},
                         "sites": sites[:48],
                         "tools": OPERATIONS,
                         "reads": history,
@@ -171,16 +175,18 @@ def review(graph, store, model=None, request=local_request, runs=3):
                         site = (row["evidence_id"], row["method"], row["offset"])
                         if (
                             all(isinstance(t, str) for t in site[:2])
-                            and site in allowed
+                            and site in exposed
                             and site[0] in ids
                         ):
                             selected.add(site)
                         else:
                             rejected += 1
+                    complete += 1
+                    ballot = sorted(selected)
                     votes.update(selected)
                     break
                 if (
-                    reads >= MAX_READS
+                    len(history) >= MAX_READS // 3
                     or msg.get("tool") not in OPERATIONS
                     or msg.get("method") not in order
                 ):
@@ -193,7 +199,9 @@ def review(graph, store, model=None, request=local_request, runs=3):
                 history.append(
                     {"tool": msg["tool"], "method": msg["method"], "data": val}
                 )
-    except (OSError, ValueError, TypeError, KeyError, http.client.HTTPException):
+            if ballots is not None:
+                ballots.append(ballot)
+    except (OSError, ValueError, TypeError, KeyError, IndexError, http.client.HTTPException):
         store.add(
             "llm",
             "failure",
@@ -201,6 +209,9 @@ def review(graph, store, model=None, request=local_request, runs=3):
             location="local model",
         )
         return {"status": "unavailable", "claims": [], "reads": reads}
+    if complete <= runs / 2:
+        store.add("llm", "failure", "Insufficient valid local review ballots", location="local model")
+        return {"status": "inconclusive", "claims": [], "reads": reads, "rejected": rejected}
     accepted = [
         dict(evidence_id=k[0], method=k[1], offset=k[2], votes=v)
         for k, v in sorted(votes.items())

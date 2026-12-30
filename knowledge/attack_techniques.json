@@ -81,6 +81,18 @@
       "name": "Phishing",
       "url": "https://attack.mitre.org/techniques/T1660/",
       "summary": "Adversaries may send malicious content to users in order to gain access to their mobile devices."
+    },
+    "T1429": {
+      "name": "Audio Capture",
+      "url": "https://attack.mitre.org/techniques/T1429/",
+      "summary": "Recording audio on a mobile device.",
+      "checked_on": "2026-12-28"
+    },
+    "T1513": {
+      "name": "Screen Capture",
+      "url": "https://attack.mitre.org/techniques/T1513/",
+      "summary": "Collecting content displayed on a mobile device.",
+      "checked_on": "2026-12-28"
     }
   }
 }

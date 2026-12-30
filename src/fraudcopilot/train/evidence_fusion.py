@@ -45,6 +45,16 @@ def probability(model, values):
     return float(expit(model["intercept"] + weights @ values))
 
 
+def replay_policy(case, model):
+    from ..evidence import EvidenceStore
+    from ..fusion import fuse
+
+    store = EvidenceStore()
+    for item in case["evidence"]:
+        store.add(**{k: v for k, v in item.items() if k != "id"})
+    return fuse(store, checks_completed=case.get("checks_completed", False), model_override=model)
+
+
 def fit(manifest, output):
     rows = validate(load(manifest), "family")
     cases = []
@@ -81,18 +91,9 @@ def fit(manifest, output):
     for row, case in cases:
         if row["split"] != "test":
             continue
-        for name, p in (
-            ("fitted", probability(model, vector(case["evidence"]))),
-            ("additive", case["risk"]["score"] / 100),
-        ):
-            band = (
-                "flagged"
-                if p >= 0.7
-                else "escalated"
-                if p >= 0.4 or case["risk"]["uncertainty"]
-                else "cleared"
-            )
-            measurements[name].append(dict(row, probability=p, outcome=band))
+        for name, override in (("fitted", model), ("additive", None)):
+            policy = replay_policy(case, override)
+            measurements[name].append(dict(row, probability=policy.score / 100, outcome=policy.outcome))
     model["heldout"] = {k: evaluate(v) for k, v in measurements.items()}
     output.write_text(json.dumps(model, sort_keys=True, indent=2) + "\n")
 

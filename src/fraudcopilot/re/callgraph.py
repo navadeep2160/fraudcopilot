@@ -106,6 +106,11 @@ def witness(graph, left, right, k=3):
     visited_states = 0
     for root, body in sorted(graph.items()):
         starts = [x for x in body["calls"] if x["target"].split("(")[0] in left]
+        if "@literal:stratum" in left:
+            starts.extend({"target": "@literal:stratum", "offset": ins["offset"]}
+                          for ins in body.get("instructions", [])
+                          if ins["operation"].startswith("const-string")
+                          and any(p in ins["operands"].lower() for p in ("stratum+tcp://", "stratum+ssl://")))
         for first in starts:
             queue = deque([(root, [], first["offset"])])
             visited = {root}

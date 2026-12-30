@@ -112,7 +112,13 @@ def reproduce(out):
     if field:
         from evaluate import report
 
+        from fraudcopilot.eval.admission import verify_field_register
+        register = os.getenv("FC_FIELD_REGISTER")
+        if not register:
+            raise ValueError("Supply FC_FIELD_REGISTER for a field performance claim")
+        verified = verify_field_register(Path(field), register)
         report(Path(field), out / "field", "family")
+        dump(out / "field" / "provenance.json", verified)
     comparisons = [
         ("APK baseline demo", case["band"], "Authored signed APK"),
         (

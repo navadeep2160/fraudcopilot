@@ -627,5 +627,100 @@
     "status": "technique-defined",
     "attack": [],
     "evidence": []
+  },
+  "audio_capture_lead": {
+    "title": "Audio recording setup and recording start",
+    "status": "report-backed",
+    "plain": "Audio recording setup and recording start. The call pattern needs review in its app context. It cannot establish the operator, intent or family.",
+    "attack": [
+      {
+        "id": "T1429",
+        "basis": "related mobile capability; static match alone does not establish its abuse"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "LOOKOUT-MONOKLE",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      },
+      {
+        "source": "UNIT42-SPYNOTE",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      }
+    ]
+  },
+  "device_lock_lead": {
+    "title": "Device password-reset and lock calls",
+    "status": "report-backed",
+    "plain": "Device password-reset and lock calls. The call pattern needs review in its app context. It cannot establish the operator, intent or family.",
+    "attack": [],
+    "evidence": [
+      {
+        "source": "ESET-LOCKERS",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      },
+      {
+        "source": "ESET-DOUBLELOCKER",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      }
+    ]
+  },
+  "hidden_display_lead": {
+    "title": "Component enablement change and window addition",
+    "status": "report-backed",
+    "plain": "Component enablement change and window addition. The call pattern needs review in its app context. It cannot establish the operator, intent or family.",
+    "attack": [
+      {
+        "id": "T1628.001",
+        "basis": "related mobile capability; static match alone does not establish its abuse"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "AVAST-HIDDENADS",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      },
+      {
+        "source": "MB-HIDDENADS",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      }
+    ]
+  },
+  "pool_uri_lead": {
+    "title": "Mining-protocol string and socket connection",
+    "status": "report-backed",
+    "plain": "Mining-protocol string and socket connection. The call pattern needs review in its app context. It cannot establish the operator, intent or family.",
+    "attack": [],
+    "evidence": [
+      {
+        "source": "KASPERSKY-LOAPI",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      },
+      {
+        "source": "TREND-HIDDENMINER",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      }
+    ]
+  },
+  "screen_projection_lead": {
+    "title": "Media projection and virtual display creation",
+    "status": "report-backed",
+    "plain": "Media projection and virtual display creation. The call pattern needs review in its app context. It cannot establish the operator, intent or family.",
+    "attack": [
+      {
+        "id": "T1513",
+        "basis": "related mobile capability; static match alone does not establish its abuse"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "TF-VULTUR",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      },
+      {
+        "source": "ESET-TZRAT",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      }
+    ]
   }
 }
