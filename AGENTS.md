@@ -11,3 +11,5 @@ Fraud Copilot inspects submitted APKs statically and provides evidence for citiz
 7. Obtain approval for destructive changes, spending money, external disclosure, third-party contact or restricted lab work. Continue independent reversible work.
 8. Keep a task list. Verify each work package against its acceptance evidence.
 9. Report changed files, commands, measured results, missing evidence and assumptions in plain language.
+
+For live intake, route every submitted APK to the diskless guest. Keep the local analyst CLI for trusted inputs. Keep model artifacts and primary-source snapshots outside Git. Record the target population for each measurement and preserve failed or inconsistent acceptance runs.

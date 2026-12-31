@@ -32,7 +32,7 @@ def status(xml, output):
     text.extend(f"- `{name}` · `{h}`" for name, h in sorted(verify().items()))
     text += [
         "",
-        "Field fraud performance and local-LLM judgement are **NOT YET MEASURED**.",
+        "Independent fraud performance is **NOT YET MEASURED**. Workspace CPU model responses and rejected citations appear in [the live release guide](docs/RELEASE_V2.md).",
     ]
     output.write_text("\n".join(text) + "\n")
 

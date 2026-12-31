@@ -1,3 +1,7 @@
+# Live review build · 30 December 2026
+
+Added private asynchronous intake, separate APK and text workers, a diskless Android static-analysis guest, validated invoke excerpts, bounded analyst model review, dated RBI recovery, official domains and reporting packs. Added actual HTTP, load, model and mobile receipts. [Release guide](docs/RELEASE_V2.md)
+
 # Build log
 
 ## WP0 · Reproducible inputs and safe intake

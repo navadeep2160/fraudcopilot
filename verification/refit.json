@@ -1,0 +1,26 @@
+{
+  "apk": {
+    "byte_identical": false,
+    "frozen_sha256": "df8ff722352daa420a4f91a025b421e557e2ca4954a3d2c31f991a97f89283eb",
+    "max_coefficient_difference": 1.3877787807814457e-15,
+    "refit_sha256": "e1833b6a496ef8ec0f8041c1ad4f381ebbb69df954e980b261c9539f42d52a5e"
+  },
+  "message": {
+    "byte_identical": false,
+    "frozen_sha256": "1143338db1b46a3394100a4462d41fbe6126c999ad6e302068f9f1aefacfb97b",
+    "max_coefficient_difference": 8.881784197001252e-16,
+    "refit_sha256": "54c4a26627ae53901a3f17c2ed26edc7b771814c2a1bbcd96d3d939538621d77"
+  },
+  "support": {
+    "byte_identical": false,
+    "frozen_sha256": "fa2757090ad50c00e35efc3e6240cf165b083b83fa268d86139d77070489519b",
+    "max_coefficient_difference": 1.3126721931655538e-12,
+    "refit_sha256": "3c634d31a2a77e35f22d7e3d8327f749b26be94d6063cca243ab29406a5aa7e1"
+  },
+  "url": {
+    "byte_identical": false,
+    "frozen_sha256": "dcc58057fe1111d69df5ba7ba38aeb2ae2769f1c8a831dd46e7861b735cad1d5",
+    "max_coefficient_difference": 1.0547118733938987e-15,
+    "refit_sha256": "7eb140c9797494d7888b9bc4cbdedb14418344156e2567c049afbd56f89444b8"
+  }
+}

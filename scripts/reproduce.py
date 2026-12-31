@@ -34,18 +34,17 @@ def reproduce(out):
         compare(Path(paired), out / "paired")
     inputs = os.getenv("FC_REFERENCE_INPUTS")
     if inputs:
-        from rebuild_reference_models import rebuild
+        from rebuild_reference_models import rebuild, verify_refit
 
         source = Path(inputs)
         reference = out / "models"
         registry = rebuild(source, source / "url_features.json", reference)
-        if registry != json.loads(
-            (ROOT / "data/demo/reference_registry.json").read_text()
-        ):
-            raise ValueError(
-                "Model reproduction differs from pinned data and checkpoints"
-            )
-        os.environ["FC_REFERENCE_MODELS"] = str(reference.resolve())
+        pinned = json.loads((ROOT / "data/demo/reference_registry.json").read_text())
+        frozen = Path(os.getenv("FC_REFERENCE_MODELS") or source.parent / "models")
+        receipt = verify_refit(registry,pinned,reference,frozen)
+        (out/"refit.json").write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
+        exact = all(entry["byte_identical"] for entry in receipt.values())
+        os.environ["FC_REFERENCE_MODELS"] = str((reference if exact else frozen).resolve())
     with tempfile.TemporaryDirectory() as tmp:
         place = Path(tmp)
         apk = place / "inventory.apk"

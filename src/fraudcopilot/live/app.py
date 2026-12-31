@@ -208,9 +208,13 @@ def create_app(path=None, key=None):
         try:pack=build(json.loads(raw))
         except (ValueError,KeyError,TypeError):raise HTTPException(422,"Invalid evidence or digest")
         if fmt=="pdf":
+            fw = pack["recovery"]
             lines=["Fraud Copilot | Reporting draft",*[" ".join(map(str,r.values())) for r in pack["timeline"]],
                    *[" ".join(map(str,r.values())) for r in pack["attachment_inventory"]],
-                   *[r["text"] for r in pack["drafts"]],*pack["recovery"]["unknown"]]
+                   *[r["text"] for r in pack["drafts"]],*fw["observations"], *fw["unknown"], *fw["steps"],
+                   "Source: "+fw.get("primary_source",fw["reporting_portal"]), "Clauses: "+", ".join(fw["clauses"])]
+            if fw.get("estimate_inr") is not None:lines.append("Conditional estimate INR "+fw["estimate_inr"])
+            if fw.get("response_outer_date"):lines.append("Resolution outer date "+fw["response_outer_date"])
             return Response(pdf_bytes(lines),media_type="application/pdf",headers={"Cache-Control":"no-store"})
         from fastapi.responses import JSONResponse
         return JSONResponse(pack,headers={"Cache-Control":"no-store"})
@@ -281,6 +285,35 @@ def create_app(path=None, key=None):
         if fmt=="pdf":return Response(pdf_bytes(lines),media_type="application/pdf")
         if fmt=="html":return HTMLResponse("<h1>Fraud Copilot</h1>"+"".join("<p>"+html.escape(l)+"</p>" for l in lines))
         raise HTTPException(404)
+    review_slot = threading.BoundedSemaphore(1)
+
+    @app.post("/api/jobs/{jid}/code-review")
+    def code_review(jid: str, req: Request):
+        privileged(req)
+        row = job(jid, req)
+        if row["state"] != "complete":
+            raise HTTPException(409, "Wait for the isolated analysis")
+        report = json.loads(row["result"])
+        graph = report.get("code_excerpt")
+        if not graph:
+            raise HTTPException(422, "The case has no validated code excerpt")
+        model = os.getenv("FC_LOCAL_MODEL")
+        if not model:
+            return {"status":"disabled", "claims":[], "reads":0}
+        if not review_slot.acquire(blocking=False):
+            raise HTTPException(429, "A local code review is already running")
+        try:
+            from fraudcopilot.evidence import EvidenceStore
+            from fraudcopilot.llm import review
+            records = EvidenceStore()
+            for item in report["evidence"]:
+                rebuilt = records.add(**{k:v for k,v in item.items() if k != "id"})
+                if rebuilt.id != item["id"]:
+                    raise HTTPException(409, "Case evidence order changed")
+            return review(graph, records, model)
+        finally:
+            review_slot.release()
+
     @app.post("/api/jobs/{jid}/save")
     def save(jid:str,req:Request):
         privileged(req)

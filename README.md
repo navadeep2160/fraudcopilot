@@ -1,37 +1,29 @@
 # Fraud Copilot
 
-Fraud Copilot investigates an Android APK before installation and checks offers, QR images, UPI instructions, websites and messages offline. Each report distinguishes observed evidence from missing coverage. The local analyst interface records cases and maintains a review queue.
+Fraud Copilot checks Android APKs, offers and listings, QR images, UPI instructions, websites and messages before installation or payment. A separate recovery workflow provides dated RBI guidance and reporting drafts. Each assessment preserves the supporting observations and identifies missing evidence.
 
-## Run the project
+**Start with the [end-to-end project guide](docs/RELEASE_V2.md)** for the architecture, trained models, datasets, live timings, deployment instructions and the status of both Astra prompt packs. The [verification receipts](verification/) include an external F-Droid APK and two actual local language-model runs. Independent Indian banking-fraud accuracy remains unmeasured.
 
-Use Python 3.12 and JDK 21. Android SDK Build Tools supply `apksigner`. Optional JADX and Apktool add decompiler views. Missing tools are recorded in the case.
+## Run the private service
+
+Use Python 3.12 on Linux. The Android guest needs QEMU, a bootable x86-64 Linux kernel, static BusyBox and the compiled inspector. The guide contains the complete VM setup. Keep extracted model weights and citizen uploads outside Git.
 
 ```bash
 make setup
-make test
-make quality
-make reproduce
-make status
-```
-
-The demonstration uses a signed, harmless team fixture. Results are written to `results/generated/`. The historical model pack supplies the inputs and trained weights for an additional offline run. From the repository directory, extract the companion ZIP and run:
-
-```bash
-FC_REFERENCE_INPUTS="$PWD/fraudcopilot-reference/inputs" make reproduce
-export FC_REFERENCE_MODELS="$PWD/fraudcopilot-reference/models"
 export PYTHONPATH=src
-.venv/bin/python -m fraudcopilot.cli citizen url https://example.org/
-.venv/bin/python -m fraudcopilot.cli citizen upi 'upi://pay?pa=sample@demo&am=125&cu=INR'
+export FC_CASE_KEY="$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export FC_REFERENCE_MODELS="$PWD/fraudcopilot-reference/models"
+.venv/bin/python -m uvicorn fraudcopilot.live.app:create_app --factory \
+  --host 127.0.0.1 --port 8765 --no-access-log
 ```
 
-For the private interface, create a local access key and open the printed loopback address on the same computer.
+Open [the private interface on the machine running the service](http://127.0.0.1:8765). The citizen form accepts submissions directly. The analyst console uses the value of `FC_CASE_KEY`. To run the container configuration, use `docker compose up --build` with the same environment. The checked acceptance run used native Linux and software-emulated QEMU.
+
+## Verify or rebuild
 
 ```bash
-export FC_CASE_KEY="$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(24))')"
-printf '%s\n' "$FC_CASE_KEY"
-PYTHONPATH=src .venv/bin/python -m fraudcopilot.cases.interface serve
+make test quality reproduce status
+FC_REFERENCE_INPUTS="$PWD/fraudcopilot-reference/inputs" make reproduce
 ```
 
-Open **http://127.0.0.1:8765**. Enter the key in the local form. Upload an APK or QR image, or paste an offer, message, UPI instruction or URL. The interface shows the assessment, the supporting evidence and the review queue.
-
-[End-to-end implementation and research guide](docs/PROJECT.md) · [Generated verification status](STATUS.md) · [Limitations](LIMITATIONS.md) · [Changes by work package](CHANGELOG.md)
+Install JDK 21 and Android Build Tools’ `apksigner` for the offline signature checks. Optional JADX and Apktool provide additional views on trusted offline cases. The companion `Fraud_Copilot_Reference_Models.zip` contains the four fitted reference classifiers and their rebuild inputs. The [model register](data/demo/reference_registry.json) pins the individual model and data digests. [Literature audit](docs/LITERATURE_AUDIT.md) · [Offline analyst commands](docs/PROJECT.md) · [Build status](STATUS.md)

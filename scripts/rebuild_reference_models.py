@@ -19,6 +19,40 @@ def model_fit(x, y):
     return LogisticRegression(max_iter=1000, random_state=17, solver="lbfgs").fit(x, y)
 
 
+def verify_refit(actual, pinned, fitted_dir, frozen_dir):
+    """Verify provenance and every fitted coefficient against hash-pinned weights."""
+    if set(actual) != set(pinned):
+        raise ValueError("Unexpected model set")
+    receipt = {}
+    for name, expected in pinned.items():
+        entry = actual[name]
+        if {**entry, "model_sha256":expected["model_sha256"]} != expected:
+            raise ValueError(f"Training provenance changed for {name}")
+        raw = (fitted_dir / (name+".json")).read_bytes()
+        if sha256(raw).hexdigest()!=entry["model_sha256"]:
+            raise ValueError(f"Refit bytes changed for {name}")
+        limit = 0.0
+        exact = entry["model_sha256"]==expected["model_sha256"]
+        if not exact:
+            frozen = (frozen_dir / (name+".json")).read_bytes()
+            if sha256(frozen).hexdigest()!=expected["model_sha256"]:
+                raise ValueError(f"Untrusted frozen reference for {name}")
+            ref, new = json.loads(frozen), json.loads(raw)
+            if ref.keys()!=new.keys():
+                raise ValueError(f"Refit structure changed for {name}")
+            for key in ref:
+                if ref[key]==new[key]:continue
+                if key not in {"weights","bias","intercept"}:
+                    raise ValueError(f"Refit metadata changed for {name}: {key}")
+                a,b=np.asarray(ref[key],dtype=float),np.asarray(new[key],dtype=float)
+                if a.shape!=b.shape or not np.allclose(a,b,atol=1e-10,rtol=0):
+                    raise ValueError(f"Refit coefficients changed for {name}: {key}")
+                limit=max(limit,float(np.max(np.abs(a-b))))
+        receipt[name]={"byte_identical":exact,"max_coefficient_difference":limit,
+                       "refit_sha256":entry["model_sha256"],"frozen_sha256":expected["model_sha256"]}
+    return receipt
+
+
 def rebuild(data, urls, out):
     out.mkdir(parents=True, exist_ok=True)
     registry = {}

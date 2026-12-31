@@ -7,3 +7,8 @@ results/generated
 *.apk
 *.gguf
 *.pkl
+fraudcopilot-reference
+*.sqlite*
+.env*
+.git*
+*.zip

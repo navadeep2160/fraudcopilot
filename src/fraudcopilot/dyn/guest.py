@@ -57,6 +57,26 @@ def checked_result(serial, expected, n):
         raise ValueError("Invalid binary features")
     if any(type(r[k]) is not int or not 0<=r[k]<=maximum for k,maximum in (("entries",4096),("dex",4096),("methods",270000000))):
         raise ValueError("Invalid guest counts")
+    sites = []
+    lines = [line[8:].strip() for line in serial.splitlines() if line.startswith("FC_SITE ")]
+    if len(lines)>24:
+        raise ValueError("Guest exceeded the code excerpt budget")
+    for line in lines:
+        if len(line)>512:
+            raise ValueError("Oversize guest site")
+        site=json.loads(line)
+        if set(site)!={"dex","method","offset","size","operation","target"}:
+            raise ValueError("Invalid code excerpt")
+        if any(type(site[k]) is not int for k in ("dex","method","offset","size","operation")):
+            raise ValueError("Invalid site coordinates")
+        if not (0<=site["dex"]<r["dex"] and 0<=site["method"]<65536 and
+                0<=site["offset"]<=site["size"]-6<=32*1024*1024 and site["offset"]%2==0 and
+                site["operation"] in (*range(0x6e,0x73),*range(0x74,0x79))):
+            raise ValueError("Code excerpt outside method")
+        if not isinstance(site["target"],str) or len(site["target"])>128 or not re.fullmatch(r"L[A-Za-z0-9_$/]+;->[A-Za-z0-9_$<>]+",site["target"]):
+            raise ValueError("Invalid target identifier")
+        sites.append(site)
+    r["sites"] = sites
     return r
 
 
@@ -90,10 +110,30 @@ def assess_apk(raw):
     digest=hashlib.sha256(raw).hexdigest()
     store=EvidenceStore()
     out: dict={"kind":"apk","sha256":digest,"isolation":"diskless Linux guest","model":None}
+    from .. import kb
+    for indicator in kb.indicators():
+        if indicator.get("type") == "sha256" and indicator.get("value","").lower() == digest:
+            source = kb.sources().get(indicator["source"], {})
+            store.add("ti","observation","Exact APK SHA-256 listed in "+indicator["source"],
+                      location=source.get("url") or "published indicator",points=90,
+                      supports="known_bad_hash_or_domain",note=indicator.get("context",""))
     try:
         r=inspect(raw,digest)
         vector=r.pop("features")
+        sites = r.pop("sites")
         out["static_counts"]=r
+        graph: dict = {"methods":{}, "witnesses":[]}
+        for site in sites:
+            name = f"dex{site['dex']}/method{site['method']}"
+            offset, target = site["offset"], site["target"]
+            body = graph["methods"].setdefault(name, {"instructions":[], "calls":[], "cfg":[],
+                "ast":None, "ast_status":"isolated invoke excerpt only", "byte_length":site["size"]})
+            body["instructions"].append({"offset":offset,"operation":f"invoke 0x{site['operation']:02x}","operands":target})
+            body["calls"].append({"offset":offset,"target":target})
+            e = store.add("static","observation",target,location=f"{name} byte {offset}",
+                          note="Static invocation in a bounded method excerpt. Execution is unverified.")
+            graph["witnesses"].append({"evidence_id":e.id,"path":[{"from":name,"offset":offset}]})
+        out["code_excerpt"] = graph
         out["guest_checks"]=["loopback only","guest DNS, HTTP and ICMP probes failed"]
         store.add("static","metadata",f"Guest inspected {r['entries']} archive entries and {r['dex']} DEX files",location="offline VM")
         for feature,active in zip(definitions(),vector):
@@ -110,10 +150,21 @@ def assess_apk(raw):
             z=model["intercept"]+sum(a*b for a,b in zip(vector,model["weights"],strict=True))
             out["model"]={"task":registry["task"],"score":1/(1+math.exp(-z)),"model_sha256":registry["model_sha256"]}
             store.add("ml","model_score","Historical malware resemblance "+format(out["model"]["score"],".3f"),location="VM feature vector")
+        if os.getenv("FC_FIELD_MODEL"):
+            import numpy as np
+            from ..features.serving import FieldScorer
+            try:
+                scorer = FieldScorer(os.environ["FC_FIELD_MODEL"])
+                p = scorer.score_vector(np.asarray(vector,dtype=np.uint8),store)
+                out["field_model"] = dict(probability=p,outcome=scorer.outcome,versions=scorer.versions)
+            except (OSError, ValueError, KeyError, TypeError):
+                store.add("ml","failure","Configured field model unavailable",location="field model")
     except (KeyError,OSError,ValueError,subprocess.SubprocessError) as e:
         out["guest_status"]="unavailable or rejected"
         store.add("static","failure","Guest check incomplete ("+type(e).__name__+")",location="offline VM")
     else:out["guest_status"]="inspected"
     store.add("rule","failure","Runtime behaviour and publisher identity remain unverified",location="APK coverage")
     out.update(risk=fuse(store,checks_completed=False).to_dict(),evidence=store.to_list())
+    if store.has_support("known_bad_hash_or_domain"):
+        out["risk"].update(verdict="High",band="High",outcome="flagged")
     return out

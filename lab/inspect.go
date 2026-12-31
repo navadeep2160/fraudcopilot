@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path"
+	"regexp"
 	"strings"
 	"unicode/utf16"
 )
@@ -106,7 +107,88 @@ func manifest(b []byte, hits map[string]bool) {
 	}
 	check(root)
 }
-func readDex(b []byte, hits map[string]bool) int {
+
+var widths = [...]int{1, 1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 2, 2, 3, 5, 2, 2, 3, 2, 1, 1, 2, 2, 1, 2, 2, 3, 3, 3, 1, 1, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 0, 3, 3, 3, 3, 3, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 3, 3, 2, 2}
+var printable = regexp.MustCompile(`^L[A-Za-z0-9_$/]+;->[A-Za-z0-9_$<>]+$`)
+
+// Offsets in exported sites use bytes relative to the method's instruction array.
+// The projection contains up to 24 standard invoke sites across all root DEXes.
+type Site struct {
+	Dex       int    `json:"dex"`
+	Method    int    `json:"method"`
+	Offset    int    `json:"offset"`
+	Size      int    `json:"size"`
+	Operation int    `json:"operation"`
+	Target    string `json:"target"`
+}
+
+func uleb(b []byte, pos *int) int {
+	var result int
+	for shift := 0; shift <= 28; shift += 7 {
+		v := int(b[*pos])
+		*pos++
+		result |= (v & 127) << shift
+		if v < 128 {
+			return result
+		}
+	}
+	panic("invalid DEX integer")
+}
+func invokeSites(b []byte, index int, names []string, sites *[]Site) {
+	n, start := u32(b, 96), u32(b, 100)
+	check(n <= 65536 && start+32*n <= len(b))
+	for cl := 0; cl < n && len(*sites) < 24; cl++ {
+		p := u32(b, start+cl*32+24)
+		if p == 0 {
+			continue
+		}
+		fields1, fields2 := uleb(b, &p), uleb(b, &p)
+		direct, virtual := uleb(b, &p), uleb(b, &p)
+		check(fields1+fields2 <= 131072 && direct+virtual <= len(names))
+		for f := 0; f < fields1+fields2; f++ {
+			uleb(b, &p)
+			uleb(b, &p)
+		}
+		for _, count := range []int{direct, virtual} {
+			method := 0
+			for k := 0; k < count && len(*sites) < 24; k++ {
+				method += uleb(b, &p)
+				uleb(b, &p)
+				at := uleb(b, &p)
+				check(method < len(names))
+				if at == 0 {
+					continue
+				}
+				size := u32(b, at+12)
+				code := at + 16
+				check(size <= (len(b)-code)/2)
+				for pc := 0; pc < size && len(*sites) < 24; {
+					pos := code + pc*2
+					op := int(b[pos])
+					width := widths[op]
+					// Stop at non-code data or an unrecognised instruction.
+					if width == 0 || (op == 0 && b[pos+1] != 0) {
+						break
+					}
+					check(pc+width <= size)
+					if (op >= 0x6e && op <= 0x72) || (op >= 0x74 && op <= 0x78) {
+						target := u16(b, pos+2)
+						check(target < len(names))
+						if name := names[target]; name != "" {
+							*sites = append(*sites, Site{index, method, pc * 2, size * 2, op, name})
+						}
+					}
+					pc += width
+				}
+			}
+			if len(*sites) >= 24 {
+				return
+			}
+		}
+	}
+}
+
+func readDex(b []byte, hits map[string]bool, index int, sites *[]Site) int {
 	check(len(b) >= 112 && string(b[:4]) == "dex\n")
 	n, off := u32(b, 56), u32(b, 60)
 	t, to := u32(b, 64), u32(b, 68)
@@ -132,15 +214,22 @@ func readDex(b []byte, hits map[string]bool) int {
 		}
 		return string(b[p:end])
 	}
+	names := make([]string, m)
 	for i := 0; i < m; i++ {
 		j := mo + i*8
 		idx := u16(b, j)
 		check(idx < t)
 		cls := get(u32(b, to+idx*4))
 		if strings.HasPrefix(cls, "L") && strings.HasSuffix(cls, ";") {
-			hits["SuspiciousApiList:"+strings.TrimSuffix(cls, ";")+"."+get(u32(b, j+4))] = true
+			name := get(u32(b, j+4))
+			hits["SuspiciousApiList:"+strings.TrimSuffix(cls, ";")+"."+name] = true
+			target := cls + "->" + name
+			if len(target) <= 128 && printable.MatchString(target) {
+				names[i] = target
+			}
 		}
 	}
+	invokeSites(b, index, names, sites)
 	return m
 }
 func run() {
@@ -156,6 +245,7 @@ func run() {
 	hits := map[string]bool{}
 	seen := map[string]bool{}
 	found := false
+	sites := []Site{}
 	var total uint64
 	for _, f := range z.File {
 		n := f.Name
@@ -176,7 +266,7 @@ func run() {
 			manifest(b, hits)
 			found = true
 		} else {
-			stats.Methods += readDex(b, hits)
+			stats.Methods += readDex(b, hits, stats.Dex, &sites)
 			stats.Dex++
 		}
 	}
@@ -187,6 +277,10 @@ func run() {
 		}
 	}
 	result, _ := json.Marshal(stats)
+	for _, site := range sites {
+		line, _ := json.Marshal(site)
+		fmt.Println("FC_SITE", string(line))
+	}
 	fmt.Println("FC_RESULT", string(result))
 }
 func main() {

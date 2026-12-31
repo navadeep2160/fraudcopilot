@@ -60,6 +60,8 @@ def run(client, apk, receipt):
         obs = {"seconds":elapsed, "verdict":report["risk"]["verdict"], "evidence_count":len(report["evidence"])}
         if data["kind"] == "apk":
             assert report.get("guest_status") == "inspected" and report.get("model"), report
+            assert report["code_excerpt"]["witnesses"]
+            obs["verified_invoke_sites"] = len(report["code_excerpt"]["witnesses"])
             for k in ("sha256","guest_checks","static_counts","model"): obs[k] = report[k]
         if data["kind"] == "qr": assert report["result"]["codes"][0]["result"]["kind"] == "upi_payment"
         if data["kind"] == "recovery":

@@ -29,7 +29,10 @@ class FieldScorer:
         self.outcome = None
 
     def score(self, path, store):
-        p, self.outcome = classify(self.artifact, extract_vector(path).reshape(1, -1))[
+        return self.score_vector(extract_vector(path), store)
+
+    def score_vector(self, vector, store):
+        p, self.outcome = classify(self.artifact, vector.reshape(1, -1))[
             0
         ]
         if self.outcome == "escalated":

@@ -15,6 +15,10 @@ def classify(payload: str) -> dict:
 
 def decode_image(path: str) -> list:
     import cv2
+    from PIL import Image
+    with Image.open(path) as image:
+        if image.width * image.height > 12_000_000 or max(image.size) > 8192:
+            raise ValueError("QR image dimensions exceed the local processing budget")
     img = cv2.imread(path)
     if img is None:
         raise ValueError("Cannot read image")

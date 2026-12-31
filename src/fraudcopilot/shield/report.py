@@ -93,9 +93,18 @@ def build(kind, result):
         }[kind],
         location=kind,
     )
+    risk = fuse(store, versions).to_dict()
+    risk["guidance"] = [{
+        "message": "Verify the request using a number you already have for the organisation.",
+        "url": "Open the organisation’s known official site yourself to confirm the request.",
+        "upi": "Compare the payee and amount inside your UPI app before authorising payment.",
+        "qr": "Read the decoded destination and verify the recipient before continuing.",
+        "offer": "Confirm the employer independently before paying a fee or forwarding money.",
+        "recovery": "Contact the bank through its official channel and keep the complaint reference.",
+    }[kind]]
     return {
         "kind": kind,
         "result": result,
-        "risk": fuse(store, versions).to_dict(),
+        "risk": risk,
         "evidence": store.to_list(),
     }

@@ -1,0 +1,21 @@
+{
+  "model": "qwen2.5-0.5b-fixture",
+  "input_sha256": "b965959387ebe9e154ce7dedabb1440ed41579e7d4e0d2ce95f816cf9280f421",
+  "scope": "authored APK, actual local server, one analyst API call",
+  "sites": 1,
+  "seconds": 77.618,
+  "result": {
+    "status": "reviewed",
+    "model": "qwen2.5-0.5b-fixture",
+    "reads": 0,
+    "rejected": 0,
+    "claims": [
+      {
+        "evidence_id": "E-0001",
+        "method": "dex0/method0",
+        "offset": 4,
+        "votes": 3
+      }
+    ]
+  }
+}

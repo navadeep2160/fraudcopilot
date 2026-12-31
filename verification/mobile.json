@@ -1,0 +1,14 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "forms": {
+    "message": "Needs Verification",
+    "qr": "Needs Verification",
+    "apk": "Needs Verification",
+    "recovery": "Needs Verification"
+  },
+  "horizontal_overflow": false,
+  "form_controls_labelled": true
+}
