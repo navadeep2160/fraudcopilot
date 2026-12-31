@@ -75,8 +75,12 @@ def create_app(path=None, key=None):
         c.execute("CREATE TABLE IF NOT EXISTS events(job TEXT, step TEXT, stamp REAL)")
         c.execute("CREATE INDEX IF NOT EXISTS job_events ON events(job)")
         c.execute("CREATE INDEX IF NOT EXISTS job_state ON jobs(state, created)")
+        if "apk_job" not in {r[1] for r in c.execute("PRAGMA table_info(jobs)")}:
+            c.execute("ALTER TABLE jobs ADD COLUMN apk_job INTEGER NOT NULL DEFAULT 0")
+            c.execute("UPDATE jobs SET apk_job=1 WHERE data IS NOT NULL AND json_extract(data,'$.kind')='apk'")
+        c.execute("CREATE INDEX IF NOT EXISTS job_pick ON jobs(apk_job,state,created)")
     os.chmod(path, 0o600)
-    wake = threading.Event()
+    wakes = {False:threading.Event(), True:threading.Event()}
     stopped = threading.Event()
     subscribers = {}
 
@@ -85,22 +89,26 @@ def create_app(path=None, key=None):
             signal.set()
 
     def work(apk_worker, loop):
+        wake = wakes[apk_worker]
+        purge_after = 0.0
         while not stopped.is_set():
+            wake.clear()
             with db() as c:
                 c.execute("BEGIN IMMEDIATE")
-                old = time.time()-TTL
-                c.execute("DELETE FROM events WHERE job IN (SELECT id FROM jobs WHERE created < ? AND state != 'running')", (old,))
-                c.execute("DELETE FROM jobs WHERE created < ? AND state != 'running'", (old,))
+                if not apk_worker and time.monotonic() >= purge_after:
+                    old = time.time()-TTL
+                    c.execute("DELETE FROM events WHERE job IN (SELECT id FROM jobs WHERE created < ? AND state != 'running')", (old,))
+                    c.execute("DELETE FROM jobs WHERE created < ? AND state != 'running'", (old,))
+                    purge_after = time.monotonic()+60
                 row = c.execute(
-                    "SELECT id,data FROM jobs WHERE state='queued' AND (json_extract(data,'$.kind')='apk')=? ORDER BY created LIMIT 1",
+                    "SELECT id,data FROM jobs WHERE state='queued' AND apk_job=? ORDER BY created LIMIT 1",
                     (int(apk_worker),),
                 ).fetchone()
                 if row:
                     c.execute("UPDATE jobs SET state='running', updated=? WHERE id=?", (time.time(),row["id"]))
                     c.execute("INSERT INTO events VALUES(?,?,?)", (row["id"],"running",time.time()))
             if not row:
-                wake.wait(.2)
-                wake.clear()
+                wake.wait(1)
                 continue
             loop.call_soon_threadsafe(notify, row["id"])
             try:
@@ -130,7 +138,8 @@ def create_app(path=None, key=None):
         try: yield
         finally:
             stopped.set()
-            wake.set()
+            for wake in wakes.values():
+                wake.set()
             await asyncio.gather(*(asyncio.to_thread(thread.join) for thread in threads))
     app = FastAPI(title="Fraud Copilot",lifespan=life)
     @app.middleware("http")
@@ -233,9 +242,9 @@ def create_app(path=None, key=None):
             c.execute("BEGIN IMMEDIATE")
             if c.execute("SELECT count(*) FROM jobs WHERE created>?",(now-60,)).fetchone()[0]>=120:
                 raise HTTPException(429,"Minute intake limit reached")
-            c.execute("INSERT INTO jobs VALUES(?,?,'queued',?,NULL,?,?)",(jid,hashlib.sha256(token.encode()).hexdigest(),json.dumps(data),now,now))
+            c.execute("INSERT INTO jobs VALUES(?,?,'queued',?,NULL,?,?,?)",(jid,hashlib.sha256(token.encode()).hexdigest(),json.dumps(data),now,now,int(data["kind"]=="apk")))
             c.execute("INSERT INTO events VALUES(?,?,?)",(jid,"queued",now))
-        wake.set()
+        wakes[data["kind"]=="apk"].set()
         return {"id":jid,"token":token,"expires_in":TTL}
     @app.get("/api/jobs/{jid}")
     def status(jid:str,req:Request):

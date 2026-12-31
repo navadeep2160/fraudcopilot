@@ -6,7 +6,7 @@ te:["అనుమానాస్పద అభ్యర్థనను తని�
 let current=null;
 function translate(){const lang=el("lang").value,t=strings[lang];document.documentElement.lang=lang;["title","kindlabel","inputlabel","filelabel","run"].forEach((id,n)=>el(id).textContent=t[n]);[...el("kind").options].forEach((o,n)=>o.textContent=t[5].split("|")[n]);el("translation").hidden=lang==="en";el("translation").textContent=lang==="hi"?"मशीन अनुवाद। तकनीकी साक्ष्य अंग्रेज़ी में हैं।":"యంత్ర అనువాదం. సాంకేతిక ఆధారాలు ఆంగ్లంలో ఉన్నాయి."}
 el("lang").onchange=translate;
-el("kind").onchange=()=>{const k=el("kind").value,f=["apk","qr"].includes(k);el("textrow").hidden=f||k==="recovery";el("filerow").hidden=!f;el("recrow").hidden=k!=="recovery";el("file").accept=k==="qr"?"image/png,image/jpeg":".apk";if(k==="qr")el("file").setAttribute("capture","environment");else el("file").removeAttribute("capture");el("filehint").textContent="Maximum 8 MiB."};
+el("kind").onchange=()=>{const k=el("kind").value,f=["apk","qr"].includes(k);el("textrow").hidden=f||k==="recovery";el("filerow").hidden=!f;el("recrow").hidden=k!=="recovery";el("file").accept=k==="qr"?"image/png,image/jpeg":".apk";if(k==="qr")el("file").setAttribute("capture","environment");else el("file").removeAttribute("capture");stopCamera();el("cameraarea").hidden=k!=="qr";el("filehint").textContent="Maximum 8 MiB."};
 async function request(url,method="GET",data=null,extra={}){const r=await fetch(url,{method,cache:"no-store",headers:{"Content-Type":"application/json",...extra},body:data===null?undefined:JSON.stringify(data)});if(!r.ok)throw Error("Request failed ("+r.status+")");return r}
 const token=()=>current?{"X-Job-Token":current.token}:{};
 const auth=()=>({"X-Case-Key":el("key").value});
@@ -62,3 +62,52 @@ el("packform").onsubmit = async event => {
 };
 
 el("code-review").onclick=()=>current&&analyst("/api/jobs/"+current.id+"/code-review","POST",{}, {...auth(),...token()});
+
+let cameraStream = null;
+function stopCamera() {
+  if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+  cameraStream = null;
+  el("preview").srcObject = null;
+  for (const id of ["preview", "snap", "stopcamera"]) el(id).hidden = true;
+}
+el("camera").onclick = async () => {
+  stopCamera();
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false});
+    el("preview").srcObject = cameraStream;
+    await el("preview").play();
+    for (const id of ["preview", "snap", "stopcamera"]) el(id).hidden = false;
+    el("camerahelp").textContent = "Point the camera at the QR code and choose a frame.";
+  } catch {
+    stopCamera();
+    el("camerahelp").textContent = "Camera unavailable. Choose a QR image above.";
+  }
+};
+el("stopcamera").onclick = stopCamera;
+window.addEventListener("pagehide", stopCamera);
+el("snap").onclick = async () => {
+  try {
+    const video = el("preview");
+    if (!video.videoWidth) throw Error("Wait for the camera to start.");
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 1600/Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.round(video.videoWidth*scale);
+    canvas.height = Math.round(video.videoHeight*scale);
+    canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+    let detected = false;
+    if ("BarcodeDetector" in window) {
+      try {
+        const codes = await new BarcodeDetector({formats:["qr_code"]}).detect(canvas);
+        detected = codes.length > 0;
+      } catch { /* The private image decoder handles this frame. */ }
+    }
+    const image = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!image) throw Error("Camera frame unavailable.");
+    const files = new DataTransfer();
+    files.items.add(new File([image], "camera-qr.png", {type:"image/png"}));
+    el("file").files = files.files;
+    stopCamera();
+    el("camerahelp").textContent = detected ? "QR located. Checking the captured image." : "Checking the captured image with the local decoder.";
+    el("form").requestSubmit();
+  } catch (error) { el("camerahelp").textContent = error.message; }
+};

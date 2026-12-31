@@ -101,7 +101,10 @@ def inspect(raw, expected):
             # The parent service is threaded. Run the limits in a fresh process before exec.
             import sys
             wrapper="import os,resource,sys;resource.setrlimit(resource.RLIMIT_FSIZE,(262144,262144));os.execvp(sys.argv[1],sys.argv[1:])"
-            subprocess.run([sys.executable,"-c",wrapper,*cmd],stdin=subprocess.DEVNULL,stdout=log,stderr=log,timeout=120,check=True)
+            timeout = int(os.getenv("FC_VM_TIMEOUT_SECONDS", "120"))
+            if not 1 <= timeout <= 120:
+                raise ValueError("VM timeout must be between 1 and 120 seconds")
+            subprocess.run([sys.executable,"-c",wrapper,*cmd],stdin=subprocess.DEVNULL,stdout=log,stderr=log,timeout=timeout,check=True)
             log.seek(0)
             return checked_result(log.read(256*1024).decode("ascii","replace"),expected,len(definitions()))
 
