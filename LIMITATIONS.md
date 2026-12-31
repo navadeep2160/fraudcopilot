@@ -11,3 +11,7 @@ The repository includes demonstration cases and historical evaluation outputs. T
 - Full LAMDA source data, an independently gathered benign cohort, paired reference APK/features, human method labels, multilingual Indian campaign labels and a benchmarked team-local model are external dependencies.
 - Offline historical model files are distributed separately with their source hashes and rebuild inputs. The dated field suite never substitutes undated historical records for deployment validation.
 - The first-party analyst study, recovery-policy sign-off, legal or compensation claims and final academic report are assigned to the team. Reporter measurements classify unavailable endpoints as NOT YET MEASURED.
+
+## Live release scope
+
+The private live service and software-emulated VM have measured runs including one independently sourced F-Droid application. The release guide gives the corpus boundaries, load-test variability, historical classifier targets, actual local LLM results, outstanding regulatory scope and the unverified parts of both briefs. [Current release guide](docs/RELEASE_V2.md)

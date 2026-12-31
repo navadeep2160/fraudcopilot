@@ -13,7 +13,7 @@ const auth=()=>({"X-Case-Key":el("key").value});
 el("form").onsubmit=async e=>{e.preventDefault();el("run").disabled=true;current=null;el("summary").hidden=true;try{const k=el("kind").value,d={kind:k,value:el("value").value,language:el("lang").value};if(k==="recovery"){d.value=el("topic").value;d.description=el("description").value;Object.assign(d,recoveryFacts());if(el("txdate").value)d.transaction_date=el("txdate").value}if(["apk","qr"].includes(k)){const f=el("file").files[0];if(!f||f.size>8388608)throw Error("Choose a file up to 8 MiB");d.file=await new Promise((yes,no)=>{const r=new FileReader();r.onload=()=>yes(r.result.split(",")[1]);r.onerror=no;r.readAsDataURL(f)})}el("state").textContent=strings[d.language][6];current=await(await request("/api/jobs","POST",d)).json();const path="/api/jobs/"+current.id;let state;for(;;){state=(await(await request(path,"GET",null,token())).json()).state;if(["complete","failed"].includes(state))break;await new Promise(ok=>setTimeout(ok,250))}const result=await(await request(path+"/report.json","GET",null,token())).json();el("summary").hidden=false;el("state").textContent=state;el("decision").textContent=result.risk?.verdict==="Needs Verification"?strings[d.language][7]:(result.risk?.verdict||result.status);el("guidance").textContent=(result.risk?.guidance||[]).join(" ");el("evidence").replaceChildren();for(const e of result.evidence||[]){let li=document.createElement("li");li.textContent=e.value+" · "+e.location;el("evidence").append(li)}el("raw").textContent=JSON.stringify(result,null,2)}catch(e){el("state").textContent=e.message}finally{el("run").disabled=false}};
 for(const b of document.querySelectorAll("[data-format]"))b.onclick=async()=>{if(!current)return;const ext=b.dataset.format,r=await request("/api/jobs/"+current.id+"/report."+ext,"GET",null,token());const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download="fraudcopilot-report."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 async function analyst(url,m,data,headers=auth()){try{const v=await(await request(url,m,data,headers)).json();el("review").textContent=JSON.stringify(v,null,2);if(v.case_id)el("caseid").value=v.case_id}catch(e){el("review").textContent=e.message}}
-el("save").onclick=()=>current&&analyst("/api/jobs/"+current.id+"/save","POST",{}, {...auth(),...token()});el("queue").onclick=()=>analyst("/api/analyst/queue","GET",null);el("view").onclick=()=>analyst("/api/analyst/cases/"+encodeURIComponent(el("caseid").value),"GET",null);el("record").onclick=()=>analyst("/api/analyst/label","POST",{id:el("caseid").value,label:el("label").value,reason:el("reason").value});
+el("save").onclick=()=>current&&analyst("/api/jobs/"+current.id+"/save","POST",{}, {...auth(),...token(),"X-Retain-Details":el("retain").checked?"yes":"no"});el("queue").onclick=()=>analyst("/api/analyst/queue","GET",null);el("view").onclick=()=>analyst("/api/analyst/cases/"+encodeURIComponent(el("caseid").value),"GET",null);el("record").onclick=()=>analyst("/api/analyst/label","POST",{id:el("caseid").value,label:el("label").value,reason:el("reason").value});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 
 
@@ -52,7 +52,7 @@ el("packform").onsubmit = async event => {
       String(Math.floor(Math.abs(offset)/60)).padStart(2,"0") + ":" +
       String(Math.abs(offset)%60).padStart(2,"0");
     const body = {incident_at: el("incident").value + tz, amount: el("amount").value,
-      reference: el("ref").value, payee: el("payee").value, attachments, details: recoveryFacts()};
+      reference: el("ref").value, payee: el("payee").value, apk_sha256: el("apkhash").value, messages:el("packmessage").value?[el("packmessage").value]:[], attachments, details: recoveryFacts()};
     const fmt = el("packformat").value;
     const r = await request("/api/evidence-pack/"+fmt, "POST", body);
     const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob());
@@ -111,3 +111,5 @@ el("snap").onclick = async () => {
     el("form").requestSubmit();
   } catch (error) { el("camerahelp").textContent = error.message; }
 };
+
+el("drift").onclick=()=>analyst("/api/analyst/drift","GET",null);

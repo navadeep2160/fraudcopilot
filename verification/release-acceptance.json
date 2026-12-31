@@ -1,0 +1,109 @@
+{
+  "scope": "Local HTTP worker. Constructed inputs except the identified external APK.",
+  "external_source": {
+    "package": "org.vi_server.red_screen",
+    "version": 3,
+    "sha256": "70e9b8490e5303210b93c7505e05f6b04724f20a426f5ac20c5d677b9147d085",
+    "source": "https://f-droid.org/repo/org.vi_server.red_screen_3.apk",
+    "source_label": "F-Droid build",
+    "received_on": "2026-12-30",
+    "size": 17562
+  },
+  "cases": {
+    "hindi_message": {
+      "seconds": 0.354,
+      "verdict": "Needs Verification",
+      "evidence_count": 3
+    },
+    "url": {
+      "seconds": 0.144,
+      "verdict": "Needs Verification",
+      "evidence_count": 4
+    },
+    "upi": {
+      "seconds": 0.145,
+      "verdict": "Needs Verification",
+      "evidence_count": 5
+    },
+    "upi_qr": {
+      "seconds": 0.229,
+      "verdict": "Needs Verification",
+      "evidence_count": 5
+    },
+    "offer": {
+      "seconds": 0.15,
+      "verdict": "Needs Verification",
+      "evidence_count": 3
+    },
+    "prior_recovery": {
+      "seconds": 0.144,
+      "verdict": "Needs Verification",
+      "evidence_count": 4,
+      "regime": "before 2027",
+      "clauses": [
+        "67–71"
+      ]
+    },
+    "amended_recovery": {
+      "seconds": 0.139,
+      "verdict": "Needs Verification",
+      "evidence_count": 4,
+      "regime": "2027 amendment",
+      "clauses": [
+        "3(2)",
+        "76K",
+        "76M"
+      ]
+    },
+    "signed_fixture": {
+      "seconds": 9.533,
+      "verdict": "Needs Verification",
+      "evidence_count": 5,
+      "verified_invoke_sites": 1,
+      "sha256": "b965959387ebe9e154ce7dedabb1440ed41579e7d4e0d2ce95f816cf9280f421",
+      "guest_checks": [
+        "loopback only",
+        "guest DNS, HTTP and ICMP probes failed"
+      ],
+      "static_counts": {
+        "dex": 1,
+        "methods": 2,
+        "entries": 5
+      },
+      "model": {
+        "task": "historical malware profiles",
+        "score": 0.0244409044621594,
+        "model_sha256": "df8ff722352daa420a4f91a025b421e557e2ca4954a3d2c31f991a97f89283eb"
+      }
+    },
+    "external_apk": {
+      "seconds": 8.488,
+      "verdict": "Needs Verification",
+      "evidence_count": 28,
+      "verified_invoke_sites": 24,
+      "sha256": "70e9b8490e5303210b93c7505e05f6b04724f20a426f5ac20c5d677b9147d085",
+      "guest_checks": [
+        "loopback only",
+        "guest DNS, HTTP and ICMP probes failed"
+      ],
+      "static_counts": {
+        "dex": 1,
+        "methods": 29,
+        "entries": 19
+      },
+      "model": {
+        "task": "historical malware profiles",
+        "score": 0.21965103373530445,
+        "model_sha256": "df8ff722352daa420a4f91a025b421e557e2ca4954a3d2c31f991a97f89283eb"
+      }
+    }
+  },
+  "concurrent_small_requests": {
+    "count": 50,
+    "p50_seconds": 0.812,
+    "p95_seconds": 0.91,
+    "max_seconds": 0.953,
+    "under_one_second": 50,
+    "measurement": "POST through SSE completion and report JSON"
+  }
+}
