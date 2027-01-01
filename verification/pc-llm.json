@@ -1,0 +1,61 @@
+{
+  "signed_fixture": {
+    "sha256": "b965959387ebe9e154ce7dedabb1440ed41579e7d4e0d2ce95f816cf9280f421",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 1,
+    "invoke_ast_nodes": 1,
+    "witnesses": 1,
+    "job_seconds": 7.449,
+    "analyst_review": {
+      "status": "reviewed",
+      "model": "qwen2.5-coder:7b",
+      "accepted_citations": 1,
+      "all_accepted_coordinates_verified": true,
+      "rejected": 0,
+      "seconds": 40.792
+    }
+  },
+  "url": {
+    "verdict": "Low-indicators",
+    "seconds": 0.144
+  },
+  "message": {
+    "verdict": "Warning signs",
+    "seconds": 0.14
+  },
+  "offer": {
+    "verdict": "Low-indicators",
+    "seconds": 0.148
+  },
+  "upi": {
+    "verdict": "Warning signs",
+    "seconds": 0.156,
+    "field_model": "model unavailable"
+  },
+  "qr": {
+    "task": "localize QR symbols",
+    "status": "ran",
+    "decoded": 1,
+    "model_sha256": "cc49b8c9babaf45f3037610fe499df38c8819ebda29e90ca9f2e33270f6ef809"
+  },
+  "recovery": {
+    "topic": {
+      "task": "English banking support topic",
+      "model_sha256": "fa2757090ad50c00e35efc3e6240cf165b083b83fa268d86139d77070489519b",
+      "data_sha256": "d5f179e7075168aeb96f46fe8a581e67fdc60918683fc65a7bed38b11c194ccf",
+      "scope": "historical reference",
+      "status": "support topic",
+      "topic": "transfer_status"
+    },
+    "source": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13543&Mode=0"
+  },
+  "required_model_checks": {
+    "url": true,
+    "message": true,
+    "offer": true,
+    "qr": true,
+    "support": true
+  }
+}

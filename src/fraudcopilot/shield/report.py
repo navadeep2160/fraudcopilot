@@ -54,7 +54,10 @@ def build(kind, result):
                 location=location,
                 supports="citizen_observation",
             )
-        if r.get("model", {}).get("status") == "model estimate":
+        field_status = r.get("model", {}).get("status")
+        if field_status and field_status != "model estimate":
+            store.add("ml", "coverage_gap", "Field classifier: " + field_status, location=location)
+        if field_status == "model estimate":
             model = r["model"]
             versions.update({k: model[k] for k in ("data_sha256", "model_sha256")})
             store.add(

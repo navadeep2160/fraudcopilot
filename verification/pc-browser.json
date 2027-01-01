@@ -1,0 +1,14 @@
+{
+  "viewport": [
+    390,
+    844
+  ],
+  "forms": {
+    "message": "Warning signs",
+    "qr": "Warning signs",
+    "apk": "Low-indicators",
+    "recovery": "Recovery guidance"
+  },
+  "horizontal_overflow": false,
+  "form_controls_labelled": true
+}

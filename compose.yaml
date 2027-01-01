@@ -6,6 +6,8 @@ services:
     environment:
       FC_CASE_KEY: ${FC_CASE_KEY:-}
       FC_REFERENCE_MODELS: /models
+      FC_LOCAL_MODEL: ${FC_LOCAL_MODEL:-}
+      FC_LOCAL_BACKEND: ollama
     volumes:
       - cases:/app/workspace
       - ${FC_REFERENCE_MODELS:-./fraudcopilot-reference/models}:/models:ro
@@ -15,5 +17,15 @@ services:
     security_opt: ["no-new-privileges:true"]
     mem_limit: 2g
     pids_limit: 192
+  ollama:
+    image: ollama/ollama:0.40.26
+    profiles: ["llm"]
+    network_mode: "service:fraudcopilot"
+    depends_on: [fraudcopilot]
+    environment:
+      OLLAMA_HOST: 127.0.0.1:11434
+    volumes:
+      - ollama-models:/root/.ollama
 volumes:
+  ollama-models:
   cases:

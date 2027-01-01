@@ -1,0 +1,7 @@
+{
+  "scope": "one synthetic URL POST through local SSE and report once per second for three minutes",
+  "seconds": 181.0,
+  "completed": 162,
+  "errors": [],
+  "p95_seconds": 0.153
+}

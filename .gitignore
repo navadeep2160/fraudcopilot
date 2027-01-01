@@ -34,3 +34,7 @@ results/generated/
 .mypy_cache/
 .ruff_cache/
 results/test.xml
+
+# Locally extracted companion models and private service configuration
+fraudcopilot-reference/
+.env

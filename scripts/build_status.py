@@ -14,6 +14,7 @@ def status(xml, output):
     )
     day = root.find("testsuite").attrib.get("timestamp", "unknown")[:10]
     models = json.loads((ROOT / "data/demo/reference_registry.json").read_text())
+    models["offer"] = json.loads((ROOT / "data/demo/offer_reference.json").read_text())
     text = [
         "# Verified build status",
         "",
@@ -32,7 +33,7 @@ def status(xml, output):
     text.extend(f"- `{name}` · `{h}`" for name, h in sorted(verify().items()))
     text += [
         "",
-        "Independent fraud performance is **NOT YET MEASURED**. Workspace CPU model responses and rejected citations appear in [the live release guide](docs/RELEASE_V2.md).",
+        "Independent fraud performance is **NOT YET MEASURED**. Workspace CPU model responses and rejected citations appear in [the live release guide](docs/PC_RUNBOOK.md).",
     ]
     output.write_text("\n".join(text) + "\n")
 

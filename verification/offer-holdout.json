@@ -1,0 +1,43 @@
+{
+  "source": "https://doi.org/10.3390/fi9010006",
+  "archive_sha256": "f16bb321da9fb38afb9a028a63a7d9d480889beda9342735927f00f4b2bd15ec",
+  "grouping": "Hash of normalized company profile, otherwise exact description. Related campaigns without matching identifiers may remain.",
+  "counts": {
+    "fit": {
+      "total": 10933,
+      "positive": 404
+    },
+    "test": {
+      "total": 2371,
+      "positive": 132
+    },
+    "calibration": {
+      "total": 1257,
+      "positive": 62
+    }
+  },
+  "excluded": 3318,
+  "model": {
+    "task": "historical fraudulent recruitment advertisement",
+    "training_examples": 10933,
+    "data_sha256": "f16bb321da9fb38afb9a028a63a7d9d480889beda9342735927f00f4b2bd15ec",
+    "model_sha256": "8f3f724bbff8ddf8d093ec4c84a6158ea93805cb419f52b580043ca58bd2e562"
+  },
+  "test": {
+    "cutoff": 0.5,
+    "average_precision": 0.5406178043416263,
+    "brier": 0.03483126204479162,
+    "balanced_accuracy": 0.6751272212973866,
+    "confusion_actual_rows_0_1": [
+      [
+        2226,
+        13
+      ],
+      [
+        85,
+        47
+      ]
+    ]
+  },
+  "scope": "Historical English job advertisements. Indian mule recruitment remains unmeasured."
+}

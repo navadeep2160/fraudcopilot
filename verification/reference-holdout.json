@@ -1,0 +1,118 @@
+{
+  "scope": "Frozen historical reference weights. Cross-sectional proxy targets. Field fraud performance unmeasured.",
+  "model_hashes": {
+    "apk": "df8ff722352daa420a4f91a025b421e557e2ca4954a3d2c31f991a97f89283eb",
+    "message": "1143338db1b46a3394100a4462d41fbe6126c999ad6e302068f9f1aefacfb97b",
+    "support": "fa2757090ad50c00e35efc3e6240cf165b083b83fa268d86139d77070489519b",
+    "url": "dcc58057fe1111d69df5ba7ba38aeb2ae2769f1c8a831dd46e7861b735cad1d5"
+  },
+  "apk": {
+    "scored": 373,
+    "positive": 74,
+    "cutoff": 0.5,
+    "confusion_actual_rows_0_1": [
+      [
+        293,
+        6
+      ],
+      [
+        17,
+        57
+      ]
+    ],
+    "average_precision": 0.9278182404976766,
+    "balanced_accuracy": 0.8751016903190816,
+    "unit": "unique unambiguous non-fit 90-feature profile",
+    "population": "TUANDROMD historical labels",
+    "overlaps_excluded": 0,
+    "ambiguous_unseen_excluded": 0
+  },
+  "url": {
+    "scored": 91,
+    "positive": 26,
+    "cutoff": 0.5,
+    "confusion_actual_rows_0_1": [
+      [
+        65,
+        0
+      ],
+      [
+        0,
+        26
+      ]
+    ],
+    "average_precision": 1.0,
+    "balanced_accuracy": 1.0,
+    "unit": "held-out URL, grouped by registrable domain",
+    "total_reserved": 98,
+    "abstained": 7
+  },
+  "support": {
+    "population": "Banking77 test, distinct unambiguous non-overlapping profiles",
+    "scored": 3049,
+    "classes": [
+      "lost_or_compromised",
+      "other",
+      "refund_query",
+      "transfer_status",
+      "unrecognised_transaction"
+    ],
+    "macro_f1": 0.8978330498330498,
+    "confusion_actual_rows": [
+      [
+        97,
+        20,
+        0,
+        0,
+        2
+      ],
+      [
+        3,
+        2548,
+        2,
+        16,
+        3
+      ],
+      [
+        0,
+        6,
+        73,
+        1,
+        0
+      ],
+      [
+        0,
+        35,
+        0,
+        124,
+        0
+      ],
+      [
+        3,
+        19,
+        1,
+        0,
+        96
+      ]
+    ]
+  },
+  "message": {
+    "scored": 4560,
+    "positive": 492,
+    "cutoff": 0.5,
+    "confusion_actual_rows_0_1": [
+      [
+        4051,
+        17
+      ],
+      [
+        196,
+        296
+      ]
+    ],
+    "average_precision": 0.8898340937586352,
+    "balanced_accuracy": 0.7987235292706909,
+    "population": "English SMS spam, exact duplicates collapsed; Jaccard >=0.75 against training excluded",
+    "source_sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d"
+  }
+}
