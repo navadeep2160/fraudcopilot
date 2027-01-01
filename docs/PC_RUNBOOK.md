@@ -215,3 +215,7 @@ Restart the native service with this variable to load the fitted artifact. Other
 The earlier private ChatGPT Site is a browser prototype. GitHub contains the Python service described here. Running it locally serves this version at the loopback URL. A GitHub merge alone does not update the earlier hosted website.
 
 [Earlier integrated guide and prompt-by-prompt coverage](RELEASE_V2.md) · [RBI register](../knowledge/rbi_sources.json) · [RBI change comparison](../verification/rbi-visible-diff.json) · [Literature audit](LITERATURE_AUDIT.md) · [Human review protocol](templates/REVIEW.md)
+
+## Project review and rehearsal
+
+The updated review deck puts the measured classifiers, VM output, LLM citations and field-evaluation limits on slides 22–25. For rehearsal, run the personal-PC acceptance command first. Open its receipt alongside the website. Submit a signed, independently sourced small APK, inspect one static witness, and request a local review. Decode a QR payment request and point out the difference between the fields that can be read and the recipient identity that remains unknown. Close with the missed fraudulent recruitment ad and the number of false positives and misses on the held-out dataset. Record the team’s actual rehearsal and analyst timings separately.
