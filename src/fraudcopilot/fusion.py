@@ -22,7 +22,8 @@ class RiskObject:
 
     def to_dict(self) -> dict:
         out = asdict(self)
-        out["verdict"] = "Needs Verification" if self.outcome == "escalated" and self.not_observed else self.band
+        out["verdict"] = self.band
+        out["coverage_status"] = "partial" if self.not_observed else "no recorded gaps"
         return out
 
 
@@ -73,15 +74,18 @@ def fuse(store: EvidenceStore, versions: dict | None = None, checks_completed: b
         band = "Medium"
     elif uncertainty or not checks_completed:
         band = "Needs Verification"
+    elif any(e.points > 0 and e.type not in {"failure", "coverage_gap"} for e in scored):
+        band = "Warning signs"
     else:
         band = "Low-indicators"   # NOT 'safe': only 'few indicators found by these checks'
 
     guidance = {
         "High": ["Do not install or open this. Do not enter OTP/UPI PIN. Delete the file and report via your bank / cybercrime.gov.in / 1930 if already used."],
         "Medium": ["Do not install until verified from the organisation's official website or app store."],
+        "Warning signs": ["Check the cited observations and verify the request independently."],
         "Needs Verification": ["Evidence is insufficient. Verify with the official source before installing."],
         "Low-indicators": ["Few indicators found by these checks. This is NOT a guarantee of safety; install only from official sources."],
     }[band]
-    gaps = [f"{e.location}: {e.value}" for e in items if e.type=="failure"]
-    outcome = "escalated" if gaps or band in ("Medium","Needs Verification") else ("flagged" if band=="High" else "cleared")
+    gaps = [f"{e.location}: {e.value}" for e in items if e.type in {"failure", "coverage_gap"}]
+    outcome = "escalated" if gaps or band not in {"High", "Low-indicators"} else ("flagged" if band == "High" else "cleared")
     return RiskObject(band, round(score, 1), drivers, uncertainty, guidance, versions, outcome, gaps)

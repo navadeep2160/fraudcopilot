@@ -120,6 +120,71 @@ type Site struct {
 	Size      int    `json:"size"`
 	Operation int    `json:"operation"`
 	Target    string `json:"target"`
+	Registers []int  `json:"registers"`
+}
+
+// Instruction-level normal control flow for complete, small methods without exception tables.
+func normalFlow(code []byte) [][]int {
+	if len(code) > 512 {
+		return nil
+	}
+	nodes := [][]int{}
+	starts := map[int]bool{}
+	for pc := 0; pc < len(code); {
+		if pc+2 > len(code) || len(nodes) >= 64 {
+			return nil
+		}
+		op := int(code[pc])
+		w := widths[op] * 2
+		if w == 0 || pc+w > len(code) || (op == 0 && code[pc+1] != 0) || op == 0x2b || op == 0x2c || op == 0x26 {
+			return nil
+		}
+		end := pc + w
+		node := []int{pc}
+		switch {
+		case (op >= 0x0e && op <= 0x11) || op == 0x27:
+		case op == 0x28:
+			node = append(node, pc+2*int(int8(code[pc+1])))
+		case op == 0x29:
+			node = append(node, pc+2*int(int16(u16(code, pc+2))))
+		case op == 0x2a:
+			node = append(node, pc+2*int(int32(u32(code, pc+2))))
+		case op >= 0x32 && op <= 0x3d:
+			node = append(node, end, pc+2*int(int16(u16(code, pc+2))))
+		default:
+			node = append(node, end)
+		}
+		nodes = append(nodes, node)
+		starts[pc] = true
+		pc = end
+	}
+	for _, node := range nodes {
+		for _, target := range node[1:] {
+			if !starts[target] {
+				return nil
+			}
+		}
+	}
+	return nodes
+}
+
+func invokeRegisters(b []byte, pos, op, limit int) []int {
+	regs := []int{}
+	if op >= 0x74 {
+		count, first := int(b[pos+1]), u16(b, pos+4)
+		for i := 0; i < count; i++ {
+			regs = append(regs, first+i)
+		}
+	} else {
+		count := int(b[pos+1] >> 4)
+		check(count <= 5)
+		list := []int{int(b[pos+4] & 15), int(b[pos+4] >> 4), int(b[pos+5] & 15), int(b[pos+5] >> 4), int(b[pos+1] & 15)}
+		regs = append(regs, list[:count]...)
+	}
+	for _, r := range regs {
+		check(r < limit)
+	}
+	return regs
 }
 
 func uleb(b []byte, pos *int) int {
@@ -162,6 +227,7 @@ func invokeSites(b []byte, index int, names []string, sites *[]Site) {
 				size := u32(b, at+12)
 				code := at + 16
 				check(size <= (len(b)-code)/2)
+				siteStart := len(*sites)
 				for pc := 0; pc < size && len(*sites) < 24; {
 					pos := code + pc*2
 					op := int(b[pos])
@@ -175,10 +241,16 @@ func invokeSites(b []byte, index int, names []string, sites *[]Site) {
 						target := u16(b, pos+2)
 						check(target < len(names))
 						if name := names[target]; name != "" {
-							*sites = append(*sites, Site{index, method, pc * 2, size * 2, op, name})
+							*sites = append(*sites, Site{index, method, pc * 2, size * 2, op, name, invokeRegisters(b, pos, op, u16(b, at))})
 						}
 					}
 					pc += width
+				}
+				if len(*sites) > siteStart && u16(b, at+6) == 0 {
+					if nodes := normalFlow(b[code : code+size*2]); len(nodes) > 0 {
+						wire, _ := json.Marshal(map[string]any{"dex": index, "method": method, "nodes": nodes})
+						fmt.Println("FC_FLOW", string(wire))
+					}
 				}
 			}
 			if len(*sites) >= 24 {

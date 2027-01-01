@@ -25,6 +25,9 @@ def check(url: str, registry_path=REGISTRY) -> dict:
     except ValueError:
         return {"kind": "url", "status":"MALFORMED", "host":"", "findings":[_f("malformed","host","Invalid host syntax")]}
     findings = []
+    if u.scheme not in {"http", "https"}:
+        return {"kind": "url", "status": "MALFORMED", "host": host,
+                "findings": [_f("malformed", "scheme", "Only HTTP and HTTPS addresses can be assessed")]}
     if not host:
         return {"kind": "url", "status": "MALFORMED", "host": "", "findings": [_f("malformed", "host", "No host name found")]}
     if u.scheme == "http":

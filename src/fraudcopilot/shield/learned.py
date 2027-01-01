@@ -7,7 +7,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import unicodedata
 import numpy as np
 from publicsuffix2 import get_sld
@@ -44,10 +44,33 @@ def url_features(text):
     ]
 
 
+def payment(text):
+    uri = urlsplit(text)
+    if uri.scheme.lower() != "upi" or uri.netloc.lower() != "pay" or len(text) > 8192:
+        raise ValueError("Expected a UPI payment URI")
+    fields = parse_qs(uri.query, keep_blank_values=True, max_num_fields=64)
+    if len(fields.get("pa", [])) != 1 or "@" not in fields["pa"][0]:
+        raise ValueError("Expected one payee address")
+    return fields
+
+
+def upi_features(text):
+    # No recipient identity, transaction ID, or account-specific history enters the vector.
+    fields = payment(text)
+    amount = float(fields.get("am", ["0"])[0] or 0)
+    if not np.isfinite(amount) or not 0 <= amount <= 1e12:
+        raise ValueError("Invalid amount")
+    return [np.log1p(amount), len(fields), sum(len(v)-1 for v in fields.values()),
+            len(fields.get("tn", [""])[0]), len(fields.get("pn", [""])[0]),
+            int("am" in fields), int("mc" in fields), int("cu" in fields)]
+
+
 def matrix(kind, texts):
     if kind == "url":
         return np.array([url_features(t) for t in texts], dtype=float)
-    if kind != "message":
+    if kind == "upi":
+        return np.array([upi_features(t) for t in texts], dtype=float)
+    if kind not in {"message", "offer"}:
         raise ValueError("Unknown citizen task")
     return TEXT.transform(texts)
 
@@ -69,17 +92,20 @@ def train(path, kind, dest):
             or not r["label_source"].strip()
         ):
             raise ValueError("Invalid label or text")
-        exact = t if kind == "url" else " ".join(t.casefold().split())
-        if exact in seen:
-            if seen[exact] != (label, split):
-                raise ValueError("Duplicate crosses split or label")
-            continue
-        seen[exact] = (label, split)
+        if split not in SPLITS:
+            raise ValueError("Unknown partition")
+        exact = t if kind in {"url", "upi"} else " ".join(t.casefold().split())
         if kind == "url":
             url_features(t)
             host = urlsplit(t).hostname
             group = get_sld(host, strict=True) or host
             stratum = "deep" if urlsplit(t).path not in ("", "/") else "root"
+        elif kind == "upi":
+            payee = payment(t)["pa"][0].strip().casefold()
+            group = r["campaign"].strip()
+            if not group or groups.setdefault(("payee", payee), split) != split:
+                raise ValueError("A campaign is required and payees cannot cross partitions")
+            stratum = "payment"
         else:
             group = r["campaign"]
             stratum = r["language"]
@@ -87,7 +113,13 @@ def train(path, kind, dest):
                 raise ValueError("Language and campaign required")
         if groups.setdefault(group, split) != split:
             raise ValueError("Related examples cross splits")
-        partitions[split].append((t, label, stratum, instant(r["date"])))
+        observed_at = instant(r["date"])
+        if exact in seen:
+            if seen[exact] != (label, split):
+                raise ValueError("Duplicate crosses split or label")
+            continue
+        seen[exact] = (label, split)
+        partitions[split].append((t, label, stratum, observed_at))
     for k in SPLITS:
         if {r[1] for r in partitions[k]} != {0, 1}:
             raise ValueError("Each partition needs both classes")
@@ -127,7 +159,7 @@ def train(path, kind, dest):
         )
     result["test_by_stratum"] = {
         k: evaluate(strata[k]) if strata[k] else {"status": "NOT YET MEASURED"}
-        for k in sorted(LANGUAGES if kind == "message" else {"root", "deep"})
+        for k in sorted({"url": {"root", "deep"}, "upi": {"payment"}}.get(kind, LANGUAGES))
     }
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
@@ -151,7 +183,7 @@ def signal(kind, value, language=None):
         model = json.loads(raw)
         if model["kind"] != kind:
             raise ValueError("Wrong classifier")
-        if kind == "message" and language not in model["supported"]:
+        if kind in {"message", "offer"} and language not in model["supported"]:
             return {"status": "language unverified or outside fitted coverage"}
         return {
             "status": "model estimate",
@@ -165,7 +197,7 @@ def signal(kind, value, language=None):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("kind", choices=("url", "message"))
+    p.add_argument("kind", choices=("url", "message", "offer", "upi"))
     p.add_argument("csv", type=Path)
     p.add_argument("output", type=Path)
     a = p.parse_args()

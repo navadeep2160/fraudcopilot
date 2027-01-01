@@ -17,11 +17,13 @@ def assess(kind, value, language=None):
         result["model"] = signal(kind, value, language)
     elif kind == "upi":
         result = upi.explain(value)
+        result["model"] = signal("upi", value)
     elif kind == "qr":
         result = qr.analyse_image(value)
         for row in result.get("codes", []):
-            if row["result"].get("kind") == "url":
-                row["result"]["model"] = signal("url", row["payload"])
+            target = row["result"].get("kind")
+            if target in {"url", "upi_payment"}:
+                row["result"]["model"] = signal("url" if target == "url" else "upi", row["payload"])
     else:
         raise ValueError("Unsupported input")
     from ..features.reference import reference
@@ -39,7 +41,8 @@ def assess(kind, value, language=None):
     return result
 
 
-def offer(text, report=None, quote="", permission=""):
+def offer(text, report=None, quote="", permission="", language=None):
+    from .recruitment import reference as recruitment_score
     patterns = {
         "upfront_payment": r"\b(deposit|registration fee|upfront fee)\b",
         "account_forwarding": r"\b(receive and forward|rent your account|share your bank account)\b",
@@ -55,7 +58,9 @@ def offer(text, report=None, quote="", permission=""):
         "status": "review leads",
         "leads": leads,
         "listing_check": compare(text, quote, permission, report) if report else None,
-        "mule_model": "untrained",
+        "model": signal("offer", text, language),
+        "historical_reference": recruitment_score(text) if language in {None, "en"} else None,
+        "mule_model": "untrained for confirmed mule activity",
         "confirmed_fraud": None,
     }
 

@@ -20,7 +20,11 @@ def build(kind, result):
                 "QR payload could not be decoded",
                 location="QR image",
             )
+    inspected = bool(units)
     for location, r in units:
+        if r.get("status") in {"MALFORMED", "NOT_CHECKED"}:
+            inspected = False
+            store.add("rule", "failure", "Unusable or unsupported input", location=location)
         for finding in r.get("findings", []):
             severity = finding.get("severity", "info")
             points = {"strong": 35, "warning": 10, "soft": 5}.get(severity, 0)
@@ -64,9 +68,12 @@ def build(kind, result):
         historical = r.get("historical_reference")
         if historical:
             versions["historical_model_sha256"] = historical.get("model_sha256")
+            review_points = 0.0
+            if kind == "offer" and historical.get("score", 0.0) >= 0.5:
+                review_points = 25 * (2 * historical["score"] - 1)
             store.add("ml", "model_score", historical.get("task", "Historical reference") + ": " +
                       (format(historical["score"], ".3f") if "score" in historical else historical["status"]),
-                      location=location, supports="citizen_observation",note="Historical reference; field accuracy unmeasured.")
+                      location=location, points=review_points, supports="citizen_observation",note="Historical reference; field accuracy unmeasured.")
         if r.get("framework"):
             fw=r["framework"]
             for text in [*fw["observations"], *fw["unknown"]]:
@@ -82,7 +89,7 @@ def build(kind, result):
             )
     store.add(
         "rule",
-        "failure",
+        "coverage_gap",
         {
             "offer": "Independent campaign outcome unavailable",
             "recovery": "Official guidance awaits human review",
@@ -93,7 +100,18 @@ def build(kind, result):
         }[kind],
         location=kind,
     )
-    risk = fuse(store, versions).to_dict()
+    risk = fuse(store, versions, checks_completed=inspected and kind != "recovery").to_dict()
+    risk["assessment_scope"] = {
+        "url": "URL structure and listed domain identity",
+        "offer": "Submitted offer text",
+        "message": "Submitted message and embedded link text",
+        "upi": "Encoded payment fields",
+        "qr": "Decoded destinations and supported fields",
+        "recovery": "Conditional recovery guidance",
+    }[kind]
+    if kind == "recovery":
+        risk.update(verdict="Recovery guidance", band="Recovery guidance", outcome="escalated")
+
     risk["guidance"] = [{
         "message": "Verify the request using a number you already have for the organisation.",
         "url": "Open the organisation’s known official site yourself to confirm the request.",

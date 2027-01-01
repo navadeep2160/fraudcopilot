@@ -60,16 +60,23 @@ def assess_case(data):
         )
         return result
     if at < START and bank != "commercial":
-        result["unknown"].append("Earlier entity-specific framework requires review.")
-        return result
-    src = sources["prior_commercial" if at < START else bank]
-    result.update(
-        primary_source=src["url"],
-        primary_sha256=src["sha256"],
-        source_checked=src["retrieved"],
-    )
+        prior = json.loads(SOURCES.with_name("rbi_prior_scope.json").read_text())[bank]
+        result.update(primary_source=prior["url"], source_checked="2027-01-01",
+                      source_basis="Official master direction reference. No local byte archive for this edition.")
+        if not prior["clauses"] or at < date.fromisoformat(prior["from"]):
+            result["unknown"].append("The earlier entity-specific provisions for this date require review.")
+            return result
+        result["clauses"] = [prior["clauses"]]
+    else:
+        src = sources["prior_commercial" if at < START else bank]
+        result.update(primary_source=src["url"], primary_sha256=src["sha256"],
+                      source_checked=src["retrieved"])
+        if at < date(2025, 11, 28):
+            result["unknown"].append("This transaction predates the cited master direction.")
+            return result
+        if at < START:
+            result["clauses"] = ["67–71"]
     if at < START:
-        result["clauses"] = ["67–71"]
         work = delay(data, "working_days_after_alert")
         if branch == "bank_fault":
             result["observations"].append(
@@ -79,7 +86,7 @@ def assess_case(data):
             result["observations"].append(
                 "Zero-liability provision may apply."
                 if work <= 3
-                else "The account-specific cap in Table 1 may apply."
+                else "The lower of the transaction value and the applicable account cap may apply."
                 if work <= 7
                 else "The bank's approved policy determines liability."
             )

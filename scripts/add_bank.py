@@ -1,20 +1,77 @@
-"""Add a genuine bank app to data/bank_registry.json from an APK you extracted from your own phone."""
-import argparse, json
+"""Register verified signers from an official app obtained on a trusted device."""
+
+import argparse
+from datetime import date
+import fcntl
+import hashlib
+import json
+import os
 from pathlib import Path
+import tempfile
+from urllib.parse import urlsplit
+
+from fraudcopilot.evidence import EvidenceStore
 from fraudcopilot.re.identity import BRANDS
 from fraudcopilot.re.investigate import manifest_info
+from fraudcopilot.re.signature import verify
 
-ap = argparse.ArgumentParser()
-ap.add_argument("--brand", required=True, choices=sorted(BRANDS))
-ap.add_argument("apk")
-a = ap.parse_args()
-m = manifest_info(a.apk)
-p = Path("data/bank_registry.json")
-reg = json.loads(p.read_text()) if p.exists() else {"banks": {}}
-lst = reg["banks"].setdefault(a.brand, [])
-for c in m["certificates"]:
-    e = {"package": m["package"], "app_name": m["app_name"], "version": m["version_name"], "sha256": c["sha256"]}
-    if not any(x["package"] == e["package"] and x["sha256"] == e["sha256"] for x in lst):
-        lst.append(e)
-p.write_text(json.dumps(reg, indent=2))
-print("registered", a.brand, m["package"], m["app_name"], [c["sha256"][:16] for c in m["certificates"]])
+
+def register(apk, brand, package, source):
+    url = urlsplit(source)
+    if url.scheme != "https" or not url.hostname or url.username:
+        raise ValueError(
+            "Supply the HTTPS official listing used to identify the installed app"
+        )
+    result = verify(apk, EvidenceStore())
+    if result["status"] != "verified" or not result["signers"]:
+        raise ValueError(
+            "apksigner could not verify a signing certificate on the original APK"
+        )
+    meta = manifest_info(apk)
+    if meta["package"] != package:
+        raise ValueError("Installed package differs from the official listing")
+    with apk.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    dest = Path("data/bank_registry.json")
+    with dest.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        registry = json.loads(dest.read_text()) if dest.exists() else {"banks": {}}
+        entries = registry["banks"].setdefault(brand, [])
+        for signer in result["signers"]:
+            signer = signer.lower()
+            if any(
+                x["package"] == package and x["sha256"].lower() == signer
+                for x in entries
+            ):
+                continue
+            entries.append(
+                dict(
+                    package=package,
+                    sha256=signer,
+                    app_name=meta["app_name"],
+                    version=meta["version_name"],
+                    source=source,
+                    apk_sha256=digest,
+                    recorded=date.today().isoformat(),
+                )
+            )
+        with tempfile.NamedTemporaryFile("w", dir=dest.parent, delete=False) as temp:
+            json.dump(registry, temp, indent=2)
+            temp.write("\n")
+        os.replace(temp.name, dest)
+    return result["signers"]
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--brand", required=True, choices=sorted(BRANDS))
+    parser.add_argument("--package", required=True)
+    parser.add_argument(
+        "--source", required=True, help="Verified first-party or official store listing"
+    )
+    parser.add_argument("apk", type=Path)
+    args = parser.parse_args()
+    print(
+        "Verified fingerprints:",
+        *register(args.apk, args.brand, args.package, args.source),
+    )

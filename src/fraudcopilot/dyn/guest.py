@@ -80,10 +80,10 @@ def checked_result(serial, expected, n):
     if len(lines) > 24:
         raise ValueError("Guest exceeded the code excerpt budget")
     for line in lines:
-        if len(line) > 512:
+        if len(line) > 2048:
             raise ValueError("Oversize guest site")
         site = json.loads(line)
-        if set(site) != {"dex", "method", "offset", "size", "operation", "target"}:
+        if set(site) - {"registers"} != {"dex", "method", "offset", "size", "operation", "target"}:
             raise ValueError("Invalid code excerpt")
         if any(
             type(site[k]) is not int
@@ -104,7 +104,34 @@ def checked_result(serial, expected, n):
             or not re.fullmatch(r"L[A-Za-z0-9_$/]+;->[A-Za-z0-9_$<>]+", site["target"])
         ):
             raise ValueError("Invalid target identifier")
+        if "registers" in site:
+            regs = site["registers"]
+            maximum = 255 if site["operation"] >= 0x74 else 5
+            if not isinstance(regs, list) or len(regs) > maximum or any(type(v) is not int or not 0 <= v < 65536 for v in regs):
+                raise ValueError("Invalid DEX invoke arguments")
         sites.append(site)
+    flows = {}
+    sizes = {(s["dex"], s["method"]): s["size"] for s in sites}
+    for line in serial.splitlines():
+        if not line.startswith("FC_FLOW "):
+            continue
+        if len(line) > 2048:
+            raise ValueError("Oversize guest flow")
+        flow = json.loads(line[8:])
+        if set(flow) != {"dex", "method", "nodes"} or any(type(flow[k]) is not int for k in ("dex", "method")):
+            raise ValueError("Invalid flow header")
+        key = (flow["dex"], flow["method"])
+        nodes = flow["nodes"]
+        if key not in sizes or key in flows or not isinstance(nodes, list) or not 0 < len(nodes) <= 64:
+            raise ValueError("Unbound guest flow")
+        if any(not isinstance(n, list) or not 1 <= len(n) <= 3 or
+               any(type(v) is not int or v % 2 or not 0 <= v < sizes[key] for v in n) for n in nodes):
+            raise ValueError("Invalid control-flow coordinates")
+        starts = [n[0] for n in nodes]
+        if starts[0] != 0 or starts != sorted(set(starts)) or any(v not in starts for n in nodes for v in n[1:]):
+            raise ValueError("Invalid control-flow edge")
+        flows[key] = [{"offset": n[0], "successors": n[1:]} for n in nodes]
+    r["flows"] = flows
     r["sites"] = sites
     return r
 
@@ -213,6 +240,7 @@ def assess_apk(raw):
         r = inspect(raw, digest)
         vector = r.pop("features")
         sites = r.pop("sites")
+        flows = r.pop("flows", {})
         out["static_counts"] = r
         graph: dict = {"methods": {}, "witnesses": []}
         for site in sites:
@@ -223,12 +251,21 @@ def assess_apk(raw):
                 {
                     "instructions": [],
                     "calls": [],
-                    "cfg": [],
+                    "cfg": flows.get((site["dex"], site["method"]), []),
+                    "cfg_scope": "normal instruction edges for supported complete methods",
                     "ast": None,
                     "ast_status": "isolated invoke excerpt only",
                     "byte_length": site["size"],
                 },
             )
+            if "registers" in site:
+                if body["ast"] is None:
+                    body["ast"] = {"type": "InvokeExpressions", "children": []}
+                    body["ast_status"] = "DEX invoke-expression syntax only"
+                body["ast"]["children"].append({
+                    "type": "Invoke", "offset": offset, "target": target,
+                    "arguments": [{"type": "Register", "index": v} for v in site["registers"]],
+                })
             body["instructions"].append(
                 {
                     "offset": offset,
@@ -300,6 +337,8 @@ def assess_apk(raw):
                     "Historical malware resemblance "
                     + format(out["model"]["score"], ".3f"),
                     location="VM feature vector",
+                    points=max(0.0, 25 * (2 * out["model"]["score"] - 1)),
+                    note="Historical malware-profile signal, uncalibrated for current Indian banking fraud.",
                 )
             except (OSError, ValueError, KeyError, TypeError):
                 out["reference_status"] = "missing or incompatible"
@@ -338,13 +377,14 @@ def assess_apk(raw):
         out["guest_status"] = "inspected"
     store.add(
         "rule",
-        "failure",
+        "coverage_gap",
         "Runtime behaviour and publisher identity remain unverified",
         location="APK coverage",
     )
     out.update(
-        risk=fuse(store, checks_completed=False).to_dict(), evidence=store.to_list()
+        risk=fuse(store, checks_completed=out["guest_status"] == "inspected" and out["model"] is not None).to_dict(), evidence=store.to_list()
     )
+    out["risk"]["assessment_scope"] = "APK identity and static code evidence"
     if store.has_support("known_bad_hash_or_domain"):
         out["risk"].update(verdict="High", band="High", outcome="flagged")
     return out

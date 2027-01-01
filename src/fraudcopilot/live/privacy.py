@@ -24,7 +24,7 @@ def case_summary(report):
     }
     result["risk"] = {
         key: deepcopy(risk[key])
-        for key in ("band", "verdict", "score", "outcome", "drivers", "versions")
+        for key in ("band", "verdict", "score", "outcome", "drivers", "versions", "coverage_status", "assessment_scope")
         if key in risk
     }
     result["evidence"] = [

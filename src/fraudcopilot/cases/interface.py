@@ -29,10 +29,10 @@ def evaluate(data):
             result = assess("qr", str(p))
     else:
         value = data["value"]
-        if not isinstance(value, str) or len(value) > 8192:
+        if not isinstance(value, str) or not value.strip() or len(value) > 8192:
             raise ValueError("Invalid text")
         result = (
-            offer(value)
+            offer(value, language=data.get("language"))
             if kind == "offer"
             else recovery(value, description=str(data.get("description", ""))[:8192], details=data.get("details") or data)
             if kind == "recovery"

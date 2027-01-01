@@ -475,6 +475,10 @@ def create_app(path=None, key=None):
         lines = [
             obj.get("risk", {}).get("verdict", obj.get("status", "Needs Verification"))
         ]
+        risk = obj.get("risk", {})
+        if risk.get("assessment_scope"):
+            lines.append("Scope: " + risk["assessment_scope"])
+        lines.extend("Unverified: " + gap for gap in risk.get("not_observed", []))
         lines.extend(
             f"{e['id']} · {e['value']} · {e['location']}"
             for e in obj.get("evidence", [])

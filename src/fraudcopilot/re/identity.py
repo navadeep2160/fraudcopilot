@@ -29,18 +29,21 @@ def check(manifest, registry_path=REGISTRY):
     brand = brand_of(label)
     if not brand:
         return []
-    certs = {c["sha256"] for c in manifest.get("certificates", [])}
+    certs = {c["sha256"].lower() for c in manifest.get("certificates", [])}
     entries = load_registry(registry_path).get(brand, [])
     if not entries:
         return [{"value": f"App name uses '{brand}' but no genuine {brand} app is in the registry: identity not verified", "points": 0,
                  "supports": "bank_name_unverified", "note": "Add the genuine app with scripts/add_bank.py to enable the check."}]
-    for e in entries:
-        if e["package"] == pkg:
-            if e["sha256"].lower() in certs:
-                return [{"value": f"Package and signing certificate match the registered genuine {brand} app", "points": 0,
-                         "supports": "identity_verified", "note": "Matches the registry only; this does not prove the app is safe."}]
-            return [{"value": f"Package matches the genuine {brand} app but the signing certificate differs: possibly re-signed", "points": 40,
-                     "supports": "bank_impersonation", "note": "Compare with the registered certificate."}]
+    matches = [e for e in entries if e["package"] == pkg]
+    if matches:
+        if not certs:
+            return [{"value": "No verified signing fingerprint available for comparison", "points": 0,
+                     "supports": "bank_name_unverified", "note": "Inspect the original signed APK."}]
+        if any(e["sha256"].lower() in certs for e in matches):
+            return [{"value": f"Package and signing certificate match a registered {brand} app", "points": 0,
+                     "supports": "identity_verified", "note": "Registry identity match only."}]
+        return [{"value": f"Package matches a registered {brand} app but the signing certificate differs", "points": 40,
+                 "supports": "bank_impersonation", "note": "Check signing-key rotation and installation source."}]
     return [{"value": f"App name uses '{brand}' but the package '{pkg}' is not a registered genuine {brand} package", "points": 35,
              "supports": "bank_impersonation", "note": "Possible impersonation. Verify the source before use."}]
 BRANDS["Libre SMS (demo)"] = [r"libre sms"]
