@@ -11,6 +11,12 @@ services:
     volumes:
       - cases:/app/workspace
       - ${FC_REFERENCE_MODELS:-./fraudcopilot-reference/models}:/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 18
+      start_period: 15s
     read_only: true
     tmpfs: ["/tmp:size=256m"]
     cap_drop: [ALL]

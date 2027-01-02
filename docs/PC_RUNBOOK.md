@@ -123,6 +123,35 @@ cat workspace/pc-end-to-end.json
 
 Open **http://127.0.0.1:8765** in your PC browser. Submit an APK, a QR image, a UPI request, a URL, a message, an offer or a recovery case. The analyst console accepts the key in `workspace/analyst.key`. The full check exits with a failure when a required model fails, the VM supplies no graph, or the local model returns no valid citation. An inconclusive model review is a real outcome. The normal citizen response is independent of analyst inference. Press Ctrl+C in the service terminal to stop the site.
 
+### Reproduce the exact 7B backend used in the recorded test
+
+This native CPU path uses the same llama.cpp build, GGUF file and inference settings as the recorded run. It is an alternative for step 4. Complete steps 1–3 first. Run these commands in a model terminal and leave it open. The binary targets x86-64 Linux.
+
+```bash
+cd "$HOME/fraudcopilot-pc"
+mkdir -p workspace/local-llm
+cd workspace/local-llm
+curl -fLsS --retry 3 -C - -o llama.tar.gz 'https://github.com/ggml-org/llama.cpp/releases/download/b13741/llama-b13741-bin-ubuntu-openvino-2026.5.1-x64.tar.gz'
+curl -fLsS --retry 3 -C - -o qwen.gguf 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/13fb94bfda8c8cf22497dc57b78f391a9acb426a/qwen2.5-coder-7b-instruct-q4_k_m.gguf'
+echo '2cfe6ea0af7a62c3fae962785ef4b6d43fe05c523ad37ecbab35fdbba48ba5e7  llama.tar.gz' | sha256sum -c - &&
+  echo '509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c  qwen.gguf' | sha256sum -c - &&
+  tar -xzf llama.tar.gz &&
+  ./llama-b13741/llama-server -m qwen.gguf --alias qwen2.5-coder:7b \
+    --host 127.0.0.1 --port 18080 -c 2048 -b 32 -ub 16 --no-warmup --no-repack \
+    --device none -t 4 --parallel 1 --n-gpu-layers 0
+```
+
+In the web-service terminal run:
+
+```bash
+cd "$HOME/fraudcopilot-pc"
+export FC_LOCAL_BACKEND=llamacpp
+source scripts/pc-env.sh
+.venv/bin/python -m uvicorn fraudcopilot.live.app:create_app --factory --host 127.0.0.1 --port 8765 --no-access-log
+```
+
+Run step 5 in a third terminal. For the standalone benchmark, also set `FC_LOCAL_BACKEND=llamacpp` in the terminal running `scripts/benchmark_local.py`.
+
 ### Docker Compose option
 
 On a host with Docker Engine and Compose v2, use this instead of starting the native website on the same port. Complete the model-pack extraction first. The container builds its own Linux guest. The optional Ollama service shares the web service's network namespace so model requests stay on loopback. Its weights persist in a named volume.
@@ -131,7 +160,7 @@ On a host with Docker Engine and Compose v2, use this instead of starting the na
 cd "$HOME/fraudcopilot-pc"
 source scripts/pc-env.sh
 docker compose --profile llm config --quiet
-docker compose --profile llm up --build -d
+docker compose --profile llm up --build -d --wait --wait-timeout 120
 docker compose exec ollama ollama pull qwen2.5-coder:7b
 docker compose exec fraudcopilot python scripts/verify_pc.py \
   --url http://127.0.0.1:8765 --require-llm --out workspace/compose-check.json

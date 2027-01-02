@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose --profile llm config --quiet
-      - run: docker compose up --build -d fraudcopilot
+      - run: docker compose up --build -d --wait --wait-timeout 120 fraudcopilot
       - name: Inspect a signed fixture through the container web service
         run: |
           curl --retry 20 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8765/health
@@ -42,5 +42,7 @@ jobs:
           assert item["guest"] == "inspected" and item["invoke_ast_nodes"] and item["methods_with_cfg"], item
           print(item)
           PY
+      - if: failure()
+        run: docker compose logs --tail=100 fraudcopilot
       - if: always()
         run: docker compose down
