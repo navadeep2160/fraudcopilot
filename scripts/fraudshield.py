@@ -9,7 +9,7 @@ DOMAIN = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$", re.I)
 
 def route(arg):
     p = Path(arg)
-    if p.is_file():
+    if len(arg)<512 and p.is_file():
         ext = p.suffix.lower()
         if ext == ".apk":
             return "apk", None
@@ -38,8 +38,7 @@ def main():
     args = [a for a in sys.argv[1:] if a != "--json"]
     kind, res = route(args[0])
     if kind == "apk":
-        sys.exit(subprocess.run([sys.executable, "-m", "fraudcopilot.cli", "investigate", args[0],
-                                 "--model-pkl", "models/deploy_gb.pkl", "--model", "GB"]).returncode)
+        sys.exit(subprocess.run([sys.executable, "-m", "fraudcopilot.cli", "investigate", args[0]]).returncode)
     if "--json" in sys.argv:
         print(json.dumps(res, indent=2, ensure_ascii=False))
     elif kind == "qr_image":

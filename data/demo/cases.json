@@ -1,0 +1,18 @@
+[
+  {
+    "id": "payment",
+    "kind": "upi",
+    "value": "upi://pay?pa=example@demo&pn=Example&am=125.50&cu=INR"
+  },
+  {
+    "id": "website",
+    "kind": "url",
+    "value": "https://example.org/services/payment"
+  },
+  {
+    "id": "message",
+    "kind": "message",
+    "value": "Your appointment reminder is ready.",
+    "language": "en"
+  }
+]

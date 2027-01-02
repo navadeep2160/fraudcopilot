@@ -67,5 +67,115 @@
     "read": "search excerpts only",
     "used_for": "backward slicing idea for the future explanation layer",
     "retrieved": "2026-12-08"
+  },
+  "LOOKOUT-MONOKLE": {
+    "title": "Monokle threat report",
+    "publisher": "Lookout",
+    "author": "Lookout",
+    "date": "see source",
+    "url": "https://www.lookout.com/documents/threat-reports/lookout-discovers-monokle-threat-report.pdf",
+    "kind": "vendor analysis",
+    "read": "excerpt",
+    "retrieved": "2026-12-28",
+    "quote": "Start audio recording"
+  },
+  "UNIT42-SPYNOTE": {
+    "title": "SpyNote Android Trojan Builder Leaked",
+    "publisher": "Palo Alto Networks Unit 42",
+    "author": "Palo Alto Networks Unit 42",
+    "date": "see source",
+    "url": "https://unit42.paloaltonetworks.com/unit42-spynote-android-trojan-builder-leaked/",
+    "kind": "vendor analysis",
+    "read": "excerpt",
+    "retrieved": "2026-12-28",
+    "quote": "record audio from the device's microphone"
+  },
+  "ESET-LOCKERS": {
+    "title": "The Rise of Android Ransomware",
+    "publisher": "ESET",
+    "author": "ESET",
+    "date": "see source",
+    "url": "https://web-assets.esetstatic.com/wls/2016/02/Rise_of_Android_Ransomware.pdf",
+    "kind": "vendor analysis",
+    "read": "excerpt",
+    "retrieved": "2026-12-28",
+    "quote": "set or change the lock screen PIN"
+  },
+  "ESET-DOUBLELOCKER": {
+    "title": "Android Ransomware: From Android Defender to DoubleLocker",
+    "publisher": "ESET",
+    "author": "ESET",
+    "date": "see source",
+    "url": "https://web-assets.esetstatic.com/blog/2018/02/Android_Ransomware_From_Android_Defender_to_Doublelocker.pdf",
+    "kind": "vendor analysis",
+    "read": "excerpt",
+    "retrieved": "2026-12-28",
+    "quote": "built-in PIN or password screen lock functionality"
+  },
+  "AVAST-HIDDENADS": {
+    "title": "Avast Discovers 47 Android Adware Apps",
+    "publisher": "Avast",
+    "author": "Avast",
+    "date": "see source",
+    "url": "https://blog.avast.com/avast-discovers-47-android-adware-apps-avast",
+    "kind": "vendor analysis",
+    "read": "excerpt",
+    "retrieved": "2026-12-28",
+    "quote": "hide their icon and display ads outside the app"
+  },
+  "MB-HIDDENADS": {
+    "title": "Android/Adware.HiddenAds.PPMA",
+    "publisher": "Malwarebytes",
+    "author": "Malwarebytes",
+    "date": "see source",
+    "url": "https://www.malwarebytes.com/blog/detections/androidtrojan_hiddenads_ppma",
+    "kind": "vendor analysis",
+    "read": "excerpt",
+    "retrieved": "2026-12-28",
+    "quote": "Full screen advertisements will be displayed outside of the app"
+  },
+  "KASPERSKY-LOAPI": {
+    "title": "Jack of all trades",
+    "publisher": "Kaspersky",
+    "author": "Kaspersky",
+    "date": "see source",
+    "url": "https://securelist.com/jack-of-all-trades/83470/",
+    "kind": "vendor analysis",
+    "read": "excerpt",
+    "retrieved": "2026-12-28",
+    "quote": "mining pool address"
+  },
+  "TREND-HIDDENMINER": {
+    "title": "HiddenMiner Android Malware Can Cause Device Failure",
+    "publisher": "Trend Micro",
+    "author": "Trend Micro",
+    "date": "see source",
+    "url": "https://www.trendmicro.com/en_us/research/18/c/monero-mining-hiddenminer-android-malware-can-potentially-cause-device-failure.html",
+    "kind": "vendor analysis",
+    "read": "excerpt",
+    "retrieved": "2026-12-28",
+    "quote": "HiddenMiner"
+  },
+  "TF-VULTUR": {
+    "title": "Vultur, with a V for VNC",
+    "publisher": "ThreatFabric",
+    "author": "ThreatFabric",
+    "date": "see source",
+    "url": "https://www.threatfabric.com/blogs/vultur-v-for-vnc",
+    "kind": "vendor analysis",
+    "read": "excerpt",
+    "retrieved": "2026-12-28",
+    "quote": "screen recording feature based on VNC"
+  },
+  "ESET-TZRAT": {
+    "title": "Silent takeover: New Android malware secretly streams screens",
+    "publisher": "ESET",
+    "author": "ESET",
+    "date": "see source",
+    "url": "https://www.eset.com/blog/en/research/silent-takeover-new-android-malware-secretly-streams-screens/",
+    "kind": "vendor analysis",
+    "read": "excerpt",
+    "retrieved": "2026-12-28",
+    "quote": "app-level MediaProjection stream as a fallback"
   }
 }

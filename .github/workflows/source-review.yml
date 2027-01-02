@@ -1,0 +1,18 @@
+name: Official source review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * 1"
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/recheck_sources.py --out source-review.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-review
+          path: source-review.json

@@ -1,0 +1,306 @@
+{
+  "organisations": {
+    "State Bank of India": {
+      "aliases": [
+        "SBI",
+        "स्टेट बैंक",
+        "एसबीआई",
+        "ఎస్‌బీఐ"
+      ],
+      "domains": [
+        "sbi.bank.in"
+      ],
+      "source": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": true,
+      "channel": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "HDFC Bank": {
+      "aliases": [
+        "HDFC",
+        "एचडीएफसी"
+      ],
+      "domains": [
+        "hdfc.bank.in"
+      ],
+      "source": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": true,
+      "channel": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "ICICI Bank": {
+      "aliases": [
+        "ICICI",
+        "आईसीआईसीआई"
+      ],
+      "domains": [
+        "icici.bank.in"
+      ],
+      "source": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": true,
+      "channel": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "Axis Bank": {
+      "aliases": [
+        "एक्सिस बैंक"
+      ],
+      "domains": [
+        "axis.bank.in"
+      ],
+      "source": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": true,
+      "channel": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "Union Bank of India": {
+      "aliases": [
+        "यूनियन बैंक"
+      ],
+      "domains": [
+        "unionbankofindia.bank.in"
+      ],
+      "source": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": true,
+      "channel": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "Kotak Mahindra Bank": {
+      "aliases": [
+        "Kotak"
+      ],
+      "domains": [
+        "kotak.bank.in"
+      ],
+      "source": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": true,
+      "channel": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "Federal Bank": {
+      "aliases": [],
+      "domains": [
+        "federal.bank.in"
+      ],
+      "source": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": true,
+      "channel": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "IDFC First Bank": {
+      "aliases": [
+        "IDFC First"
+      ],
+      "domains": [
+        "idfcfirst.bank.in"
+      ],
+      "source": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": true,
+      "channel": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "Reserve Bank of India": {
+      "aliases": [
+        "RBI",
+        "भारतीय रिज़र्व बैंक",
+        "ఆర్బీఐ"
+      ],
+      "domains": [
+        "rbi.org.in"
+      ],
+      "source": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12837",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": false,
+      "channel": "https://rbi.org.in/",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "National Payments Corporation of India": {
+      "aliases": [
+        "NPCI"
+      ],
+      "domains": [
+        "npci.org.in"
+      ],
+      "source": "https://www.npci.org.in/",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": false,
+      "channel": "https://npci.org.in/",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "Income Tax Department": {
+      "aliases": [
+        "Income Tax",
+        "आयकर विभाग"
+      ],
+      "domains": [
+        "incometax.gov.in"
+      ],
+      "source": "https://www.incometax.gov.in/iec/foportal/",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": false,
+      "channel": "https://incometax.gov.in/",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "Indian Cybercrime Coordination Centre": {
+      "aliases": [
+        "I4C"
+      ],
+      "domains": [
+        "i4c.mha.gov.in"
+      ],
+      "source": "https://i4c.mha.gov.in/",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": false,
+      "channel": "https://i4c.mha.gov.in/",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "National Cybercrime Reporting Portal": {
+      "aliases": [
+        "NCRP"
+      ],
+      "domains": [
+        "cybercrime.gov.in"
+      ],
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2307871",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": false,
+      "channel": "https://cybercrime.gov.in/",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "Sanchar Saathi": {
+      "aliases": [
+        "Chakshu",
+        "चक्षु",
+        "संचार साथी"
+      ],
+      "domains": [
+        "sancharsaathi.gov.in"
+      ],
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2307871",
+      "verified": "2026-12-28",
+      "reviewer": null,
+      "method": "official directory or first-party page, reviewed excerpt",
+      "bank": false,
+      "channel": "https://sancharsaathi.gov.in/",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "Unique Identification Authority of India": {
+      "aliases": [
+        "UIDAI",
+        "Aadhaar",
+        "आधार",
+        "ఆధార్"
+      ],
+      "domains": [
+        "uidai.gov.in"
+      ],
+      "source": "https://www.meity.gov.in/static/uploads/2025/07/f1d5952d00b34ba94296986a7899740b.pdf",
+      "verified": "2026-12-30",
+      "reviewer": null,
+      "method": "Official ministry document names the domain",
+      "bank": false,
+      "channel": "https://uidai.gov.in/",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    },
+    "Parivahan Sewa": {
+      "aliases": [
+        "Parivahan",
+        "VAHAN",
+        "SARATHI",
+        "परिवहन"
+      ],
+      "domains": [
+        "parivahan.gov.in"
+      ],
+      "source": "https://morth.nic.in/sites/default/files/notifications_document/Notification_no_G_S_R_1096_E_dated_28_11_2016_regarding_Vehicle_fitness_procedure_0.pdf",
+      "verified": "2026-12-30",
+      "reviewer": null,
+      "method": "Official ministry document names the domain",
+      "bank": false,
+      "channel": "https://parivahan.gov.in/",
+      "android_package": null,
+      "signer_sha256": null,
+      "app_verification": "UNVERIFIED: signed official artifact unavailable",
+      "never_asks": []
+    }
+  }
+}

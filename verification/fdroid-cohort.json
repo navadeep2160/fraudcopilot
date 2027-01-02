@@ -1,0 +1,122 @@
+{
+  "fd_com.agilesalt.trackrfinder.apk": {
+    "sha256": "4859fd302e42f11c6c5d411f32a5f509da6b5bded593f4f7aaa4c5238df45bec",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 3,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 5.483
+  },
+  "fd_com.imgedt.app.apk": {
+    "sha256": "22255d0881dbc42f368fd1a7da3357052d1213ecf77f335b2290596350d87fa9",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 1,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 5.011
+  },
+  "fd_com.rama.mako.apk": {
+    "sha256": "e80a6ae487f18d8abd523f76f6291b94b73a09c005bd56ce982e4d412884c8e2",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 16,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 5.343
+  },
+  "fd_com.supershopaholic.apk": {
+    "sha256": "9dc39fe1de76ec4561320b6234f9783eb766ceac4647f7bf78f0c707a9636854",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 4,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 5.85
+  },
+  "fd_de.cryptobitch.muelli.vouchercalc.apk": {
+    "sha256": "578c7ac201b8225871a3446148659fdcc4fb13c28cc9bda5e1273fc9d27aa1b4",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 5,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 7.195
+  },
+  "fd_fr.dzx.audiosource.apk": {
+    "sha256": "cd48532829f41060d3c9909daa5563a669394eb9dd00baf303b6db1b5b2db1fa",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 15,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 7.834
+  },
+  "fd_io.github.nongfsq.usbdebugguard.apk": {
+    "sha256": "9e67e30de7b60b9baa727ab0d109eebfa20902a95ecf5253c5d97d724eaee832",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 6,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 7.008
+  },
+  "fd_io.github.sloppytopp.n0rma.apk": {
+    "sha256": "d35387cdbc965a9617233a671589f32d33fce07980872ce52db3428d3956b307",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 7,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 5.307
+  },
+  "fd_io.github.zk_haunt.twistcubee.apk": {
+    "sha256": "ba61a6d8112084b57553124bf5dd1adf1442a84c7db7685009aff7cae7bb08a5",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 17,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 5.205
+  },
+  "fd_ro.bucharest.transit.apk": {
+    "sha256": "923bca1b4eb95a9896bcc22e7d8a561e91ee5a3d590890f737053ec5aa8763b1",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 7,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 5.604
+  },
+  "fd_ru.henridellal.dialer.apk": {
+    "sha256": "2c1735d92bbebb4c3a5414c22642afd240edd34183c08e8f4d784bc9ee4936e0",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 11,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 5.18
+  },
+  "fd_simbio.se.nheengare.apk": {
+    "sha256": "568f101c243c65c8c5a81c56b1ffb48ad314f25405fb0e92c439303b9e50729e",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 9,
+    "invoke_ast_nodes": 24,
+    "witnesses": 24,
+    "job_seconds": 4.831
+  }
+}

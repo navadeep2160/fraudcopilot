@@ -1,0 +1,21 @@
+{
+  "sha256": "70e9b8490e5303210b93c7505e05f6b04724f20a426f5ac20c5d677b9147d085",
+  "guest": "inspected",
+  "model_loaded": true,
+  "verdict": "Low-indicators",
+  "methods_with_cfg": 6,
+  "invoke_ast_nodes": 24,
+  "witnesses": 24,
+  "job_seconds": 5.153,
+  "analyst_review": {
+    "status": "reviewed",
+    "model": "qwen2.5-coder:7b",
+    "accepted_citations": 0,
+    "all_accepted_coordinates_verified": true,
+    "rejected": 0,
+    "additional_tool_reads": 0,
+    "seconds": 68.624
+  },
+  "source": "https://f-droid.org/repo/org.vi_server.red_screen_3.apk",
+  "scope": "Independent public APK. Validity of reported coordinates tested. No field-fraud label or human semantic correctness score."
+}

@@ -1,0 +1,36 @@
+{
+  "signed_fixture": {
+    "sha256": "b965959387ebe9e154ce7dedabb1440ed41579e7d4e0d2ce95f816cf9280f421",
+    "guest": "inspected",
+    "model_loaded": true,
+    "verdict": "Low-indicators",
+    "methods_with_cfg": 1,
+    "invoke_ast_nodes": 1,
+    "witnesses": 1,
+    "job_seconds": 5.144,
+    "analyst_review": {
+      "status": "inconclusive",
+      "model": null,
+      "accepted_citations": 0,
+      "all_accepted_coordinates_verified": true,
+      "rejected": 3,
+      "seconds": 23.452
+    }
+  },
+  "url": {
+    "verdict": "Low-indicators",
+    "seconds": 0.14
+  },
+  "message": {
+    "verdict": "Warning signs",
+    "seconds": 0.132
+  },
+  "offer": {
+    "verdict": "Low-indicators",
+    "seconds": 0.136
+  },
+  "upi": {
+    "verdict": "Warning signs",
+    "seconds": 0.132
+  }
+}

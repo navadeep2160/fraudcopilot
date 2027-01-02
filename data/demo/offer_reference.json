@@ -1,0 +1,6 @@
+{
+  "task": "historical fraudulent recruitment advertisement",
+  "training_examples": 10933,
+  "data_sha256": "f16bb321da9fb38afb9a028a63a7d9d480889beda9342735927f00f4b2bd15ec",
+  "model_sha256": "8f3f724bbff8ddf8d093ec4c84a6158ea93805cb419f52b580043ca58bd2e562"
+}

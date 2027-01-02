@@ -564,5 +564,163 @@
         "note": "Indicator tables: hash, certificates, package names, component, Firebase values."
       }
     ]
+  },
+  "apk_signature": {
+    "title": "APK signature verification",
+    "plain": "A verified signature binds the app bytes to a signer. Publisher identity requires independent evidence.",
+    "status": "technique-defined",
+    "attack": [],
+    "evidence": []
+  },
+  "listing_discrepancy": {
+    "title": "Listing versus manifest",
+    "plain": "The analyst annotated a denial in the supplied listing. The manifest records whether the APK declares that permission.",
+    "status": "technique-defined",
+    "attack": [],
+    "evidence": []
+  },
+  "metadata_review": {
+    "title": "Metadata Review",
+    "plain": "Registry reuse or a repeated component can prioritise a review.",
+    "status": "informational",
+    "attack": [],
+    "evidence": []
+  },
+  "accessibility_configuration": {
+    "title": "Accessibility Configuration",
+    "plain": "The XML records a declared service setting. An omitted field remains unknown.",
+    "status": "informational",
+    "attack": [],
+    "evidence": []
+  },
+  "assessment_gap": {
+    "title": "Assessment Gap",
+    "plain": "A required check could not complete. The failure limits coverage.",
+    "status": "unsourced",
+    "attack": [],
+    "evidence": []
+  },
+  "heuristic_indicator": {
+    "title": "Heuristic Indicator",
+    "plain": "A local rule assigned provisional points. Its specificity remains unmeasured.",
+    "status": "unsourced",
+    "attack": [],
+    "evidence": []
+  },
+  "imported_observation": {
+    "title": "Imported event",
+    "plain": "An external collector reported this event for the supplied APK digest.",
+    "status": "informational",
+    "evidence": [],
+    "attack": []
+  },
+  "citizen_observation": {
+    "title": "Offline citizen evidence",
+    "plain": "Offline fields, rule indicators and model estimates support triage. Outcome and identity require independent checks.",
+    "status": "informational",
+    "attack": [],
+    "evidence": []
+  },
+  "known_bad_hash_or_domain": {
+    "title": "Exact registered indicator",
+    "plain": "The original file digest matched a published indicator. The report identifies the registry entry and source.",
+    "status": "technique-defined",
+    "attack": [],
+    "evidence": []
+  },
+  "audio_capture_lead": {
+    "title": "Audio recording setup and recording start",
+    "status": "report-backed",
+    "plain": "Audio recording setup and recording start. The call pattern needs review in its app context. It cannot establish the operator, intent or family.",
+    "attack": [
+      {
+        "id": "T1429",
+        "basis": "related mobile capability; static match alone does not establish its abuse"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "LOOKOUT-MONOKLE",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      },
+      {
+        "source": "UNIT42-SPYNOTE",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      }
+    ]
+  },
+  "device_lock_lead": {
+    "title": "Device password-reset and lock calls",
+    "status": "report-backed",
+    "plain": "Device password-reset and lock calls. The call pattern needs review in its app context. It cannot establish the operator, intent or family.",
+    "attack": [],
+    "evidence": [
+      {
+        "source": "ESET-LOCKERS",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      },
+      {
+        "source": "ESET-DOUBLELOCKER",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      }
+    ]
+  },
+  "hidden_display_lead": {
+    "title": "Component enablement change and window addition",
+    "status": "report-backed",
+    "plain": "Component enablement change and window addition. The call pattern needs review in its app context. It cannot establish the operator, intent or family.",
+    "attack": [
+      {
+        "id": "T1628.001",
+        "basis": "related mobile capability; static match alone does not establish its abuse"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "AVAST-HIDDENADS",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      },
+      {
+        "source": "MB-HIDDENADS",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      }
+    ]
+  },
+  "pool_uri_lead": {
+    "title": "Mining-protocol string and socket connection",
+    "status": "report-backed",
+    "plain": "Mining-protocol string and socket connection. The call pattern needs review in its app context. It cannot establish the operator, intent or family.",
+    "attack": [],
+    "evidence": [
+      {
+        "source": "KASPERSKY-LOAPI",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      },
+      {
+        "source": "TREND-HIDDENMINER",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      }
+    ]
+  },
+  "screen_projection_lead": {
+    "title": "Media projection and virtual display creation",
+    "status": "report-backed",
+    "plain": "Media projection and virtual display creation. The call pattern needs review in its app context. It cannot establish the operator, intent or family.",
+    "attack": [
+      {
+        "id": "T1513",
+        "basis": "related mobile capability; static match alone does not establish its abuse"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "TF-VULTUR",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      },
+      {
+        "source": "ESET-TZRAT",
+        "note": "Published family context. The API pair is a project-specific proxy."
+      }
+    ]
   }
 }

@@ -1,0 +1,25 @@
+{
+  "selection": "First eligible source-labelled positive EMSCAD holdout with historical score at least 0.8, intentionally conditioned on score to exercise the positive branch. No performance inference.",
+  "input_sha256": "16063ba023d511753e01f2b2d95dc0fb83012ca3aba259e94fdcc0680f6ca7d4",
+  "source_label": 1,
+  "on": {
+    "verdict": "Warning signs",
+    "points": 20.2,
+    "model": {
+      "task": "historical fraudulent recruitment advertisement",
+      "training_examples": 10933,
+      "data_sha256": "f16bb321da9fb38afb9a028a63a7d9d480889beda9342735927f00f4b2bd15ec",
+      "model_sha256": "8f3f724bbff8ddf8d093ec4c84a6158ea93805cb419f52b580043ca58bd2e562",
+      "scope": "historical reference",
+      "status": "historical estimate",
+      "score": 0.903849878593104
+    },
+    "rules": 0
+  },
+  "off": {
+    "verdict": "Low-indicators",
+    "points": 0,
+    "model": null,
+    "rules": 0
+  }
+}

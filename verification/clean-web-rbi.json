@@ -1,0 +1,177 @@
+{
+  "checked_on": "2026-12-31",
+  "tested_commit": "4f8dd4aecb30b097ea1353a40490d1b99317abd1",
+  "tested_git_tree": "b7c383ef7d93cce25f08656223b9172a39fdccda",
+  "setup": "Clean export of the published Git tree with preinstalled Linux test dependencies, external VM tools, hash-pinned reference weights and a fresh private job database.",
+  "deployment_scope": "Local service. The existing hosted Site version 1 is a separate static application.",
+  "http": {
+    "scope": "Local HTTP worker. Constructed inputs except the identified external APK.",
+    "external_source": {
+      "package": "org.vi_server.red_screen",
+      "version": 3,
+      "sha256": "70e9b8490e5303210b93c7505e05f6b04724f20a426f5ac20c5d677b9147d085",
+      "source": "https://f-droid.org/repo/org.vi_server.red_screen_3.apk",
+      "source_label": "F-Droid build",
+      "received_on": "2026-12-30",
+      "size": 17562
+    },
+    "cases": {
+      "hindi_message": {
+        "seconds": 0.5,
+        "verdict": "Needs Verification",
+        "evidence_count": 3
+      },
+      "url": {
+        "seconds": 0.156,
+        "verdict": "Needs Verification",
+        "evidence_count": 4
+      },
+      "upi": {
+        "seconds": 0.144,
+        "verdict": "Needs Verification",
+        "evidence_count": 5
+      },
+      "upi_qr": {
+        "seconds": 0.424,
+        "verdict": "Needs Verification",
+        "evidence_count": 5
+      },
+      "offer": {
+        "seconds": 0.148,
+        "verdict": "Needs Verification",
+        "evidence_count": 3
+      },
+      "prior_recovery": {
+        "seconds": 0.152,
+        "verdict": "Needs Verification",
+        "evidence_count": 4,
+        "regime": "before 2027",
+        "clauses": [
+          "67–71"
+        ]
+      },
+      "amended_recovery": {
+        "seconds": 0.14,
+        "verdict": "Needs Verification",
+        "evidence_count": 4,
+        "regime": "2027 amendment",
+        "clauses": [
+          "3(2)",
+          "76K",
+          "76M"
+        ]
+      },
+      "signed_fixture": {
+        "seconds": 7.484,
+        "verdict": "Needs Verification",
+        "evidence_count": 5,
+        "verified_invoke_sites": 1,
+        "sha256": "b965959387ebe9e154ce7dedabb1440ed41579e7d4e0d2ce95f816cf9280f421",
+        "guest_checks": [
+          "loopback only",
+          "guest DNS, HTTP and ICMP probes failed"
+        ],
+        "static_counts": {
+          "dex": 1,
+          "methods": 2,
+          "entries": 5
+        },
+        "model": {
+          "task": "historical malware profiles",
+          "score": 0.0244409044621594,
+          "model_sha256": "df8ff722352daa420a4f91a025b421e557e2ca4954a3d2c31f991a97f89283eb"
+        }
+      },
+      "external_apk": {
+        "seconds": 6.032,
+        "verdict": "Needs Verification",
+        "evidence_count": 28,
+        "verified_invoke_sites": 24,
+        "sha256": "70e9b8490e5303210b93c7505e05f6b04724f20a426f5ac20c5d677b9147d085",
+        "guest_checks": [
+          "loopback only",
+          "guest DNS, HTTP and ICMP probes failed"
+        ],
+        "static_counts": {
+          "dex": 1,
+          "methods": 29,
+          "entries": 19
+        },
+        "model": {
+          "task": "historical malware profiles",
+          "score": 0.21965103373530445,
+          "model_sha256": "df8ff722352daa420a4f91a025b421e557e2ca4954a3d2c31f991a97f89283eb"
+        }
+      }
+    },
+    "concurrent_small_requests": {
+      "count": 50,
+      "p50_seconds": 0.612,
+      "p95_seconds": 0.641,
+      "max_seconds": 0.651,
+      "under_one_second": 50,
+      "measurement": "POST through SSE completion and report JSON"
+    }
+  },
+  "browser": {
+    "viewport": [
+      390,
+      844
+    ],
+    "forms": {
+      "message": "Needs Verification",
+      "qr": "Needs Verification",
+      "apk": "Needs Verification",
+      "recovery": "Needs Verification"
+    },
+    "horizontal_overflow": false,
+    "form_controls_labelled": true
+  },
+  "recovery_evidence_pack": {
+    "input": "constructed",
+    "regime": "2027 amendment",
+    "clauses": [
+      "3(2)",
+      "76K",
+      "76L"
+    ],
+    "source": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13543&Mode=0",
+    "drafts": 3,
+    "pdf_bytes": 2098,
+    "valid_pdf_signature": true
+  },
+  "analyst_code_review": {
+    "scope": "signed authored fixture",
+    "seconds": 48.516,
+    "result": {
+      "status": "reviewed",
+      "model": "qwen2.5-0.5b-fixture",
+      "reads": 0,
+      "rejected": 0,
+      "claims": [
+        {
+          "evidence_id": "E-0001",
+          "method": "dex0/method0",
+          "offset": 4,
+          "votes": 3
+        }
+      ]
+    },
+    "citizen_verdict": "Needs Verification",
+    "input_sha256": "b965959387ebe9e154ce7dedabb1440ed41579e7d4e0d2ce95f816cf9280f421"
+  },
+  "regression": {
+    "passed": 134,
+    "skipped": 1,
+    "warnings": 1,
+    "skipped_check": "tests/test_re.py optional external JADX and Apktool integration"
+  },
+  "rbi_snapshot_archive": {
+    "html_files": 8,
+    "size_bytes": 415098,
+    "sha256": "cda3c15b241b413717697aed76a761b9a8d77a610bdab8b0247781edd03728fb",
+    "embedded_register_matches_repository": true,
+    "all_registered_html_digests_match": true
+  },
+  "field_accuracy": "Unmeasured. One externally sourced benign APK, plus constructed inputs."
+}

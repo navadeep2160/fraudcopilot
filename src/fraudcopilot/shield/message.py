@@ -1,8 +1,7 @@
 """Check an SMS or chat message against known scam patterns. A fixed-rule first version: it explains why, and never calls a message safe.
 Strong signals mean the text matches a recognised scam pattern. Soft signals are common in real messages too."""
 import re, unicodedata
-from urllib.parse import urlsplit
-from . import upi, urlcheck
+from . import upi, urlcheck, official
 
 ZERO_WIDTH = re.compile("[\u200b-\u200f\u2060\ufeff]")
 URL = re.compile(r"(?:https?://|www\.)[^\s<>\"']+|\b(?:bit\.ly|tinyurl\.com|t\.co|is\.gd|cutt\.ly|rb\.gy)/\S+", re.I)
@@ -42,6 +41,11 @@ def check(message: str, registry_path=urlcheck.REGISTRY) -> dict:
         if not NEGATION.search(text[max(0, m.start() - 25):m.start()]):
             findings.append(_f("strong", "otp_request", "Asks you to share or send an OTP. Banks never ask for it", m.group()))
             break
+    local_otp = re.search(r"(?:OTP|ओटीपी|ఓటీపీ)\s+(?:(?:को|मुझे|हमें|నాకు|మాకు)\s+)?(?:भेजें|भेजो|बताएं|बताइए|పంపండి|చెప్పండి)", text, re.I)
+    if local_otp:
+        tail = text[local_otp.end():local_otp.end()+14]
+        if not re.match(r"\s*(?:नहीं|मत|వద్దు)", tail):
+            findings.append(_f("strong", "otp_request", "Asks the recipient to send or disclose an OTP.", local_otp.group()))
     m = REMOTE.search(text)
     if m:
         findings.append(_f("strong", "remote_access", "Mentions a remote-control app. Scammers use these to see your screen and approve payments", m.group()))
@@ -58,22 +62,28 @@ def check(message: str, registry_path=urlcheck.REGISTRY) -> dict:
     links = []
     for u in urls:
         r = urlcheck.check(u, registry_path)
-        links.append({"url": u, "status": r["status"], "findings": r["findings"]})
+        links.append({"url": u, "host": r["host"], "status": r["status"], "findings": r["findings"]})
         if u.lower().split("?")[0].endswith(".apk"):
             findings.append(_f("strong", "apk_link", "Links directly to an APK file. Installing apps from a link is how most banking trojans spread", u))
         for f in r["findings"]:
             if f["severity"] == "warning":
-                findings.append(_f("soft", "link_" + f["code"], "Link: " + f["text"], u))
+                item = _f("soft", "link_" + f["code"], "Link: " + f["text"], u)
+                item.update({k: f[k] for k in ("source", "checked_on", "reviewer") if k in f})
+                findings.append(item)
+    sender_text = URL.sub(" ", text)
     for org, rec in urlcheck.load_registry(registry_path).items():
-        if urls and re.search(r"\b" + re.escape(org) + r"\b", text, re.I):
-            official = [d.lower() for d in rec.get("domains", [])]
-            for u in urls:
-                host = (urlsplit(u if "://" in u else "http://" + u).hostname or "").lower()
-                if any(host == d or host.endswith("." + d) for d in official):
+        if urls and official.mentioned(sender_text, org, rec):
+            for link in links:
+                u, host = link["url"], link["host"]
+                if not host:
                     continue
-                if org.lower().replace(" ", "") in host.replace("-", "").replace(".", ""):
+                if official.belongs(host, rec["domains"]):
                     continue
-                findings.append(_f("soft", "brand_link_mismatch", f"Mentions {org} but the link goes to {host}, which is not a registered {org} domain", u))
+                item = _f("soft", "brand_link_mismatch", f"Mentions {org} and links outside the domains listed for it ({host}).", u)
+                item.update(official.cite(rec))
+                if rec.get("bank") and not host.endswith(".bank.in"):
+                    item["policy_source"] = official.BANK_CIRCULAR
+                findings.append(item)
     if urls and APK_WORD.search(text) and not any(f["code"] == "apk_link" for f in findings):
         findings.append(_f("soft", "install_request", "Asks you to download or install an app", APK_WORD.search(text).group()))
     pays = []

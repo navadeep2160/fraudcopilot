@@ -1,0 +1,114 @@
+[
+  {
+    "url": "https://www.rbi.org.in/scripts/complaintbank.aspx",
+    "reviewed_sha256": null,
+    "checked_at": "2026-12-30T18:05:33.799965+00:00",
+    "sha256": "53b1e2a3e4828ed6e99e3a00261354a8dcd9d51edae0f59f49ebc2534e4ec0d1",
+    "status": "observation only"
+  },
+  {
+    "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12837",
+    "reviewed_sha256": null,
+    "checked_at": "2026-12-30T18:05:33.803114+00:00",
+    "sha256": "792722b27fc9278155d38c53544a094cfff4aeff5bc926c0370130679ae97d4e",
+    "status": "observation only"
+  },
+  {
+    "url": "https://www.npci.org.in/",
+    "reviewed_sha256": null,
+    "checked_at": "2026-12-30T18:05:33.808699+00:00",
+    "status": "unavailable",
+    "error": "HTTPError"
+  },
+  {
+    "url": "https://www.incometax.gov.in/iec/foportal/",
+    "reviewed_sha256": null,
+    "checked_at": "2026-12-30T18:05:33.809902+00:00",
+    "sha256": "be3a6f62389f3cb418056932960a3772497eaade124e4393536d6bab3ce5f76c",
+    "status": "observation only"
+  },
+  {
+    "url": "https://i4c.mha.gov.in/",
+    "reviewed_sha256": null,
+    "checked_at": "2026-12-30T18:05:33.811324+00:00",
+    "sha256": "25f19335f2061402cf8bb141058bcfe665699dfc778830f2339f55ba96fac736",
+    "status": "observation only"
+  },
+  {
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2307871",
+    "reviewed_sha256": null,
+    "checked_at": "2026-12-30T18:05:37.767712+00:00",
+    "sha256": "ede320170fb1f1532e5905e8ba16d63eacaafe657ffd0b56c2df858f478a4cf6",
+    "status": "observation only"
+  },
+  {
+    "url": "https://www.meity.gov.in/static/uploads/2025/07/f1d5952d00b34ba94296986a7899740b.pdf",
+    "reviewed_sha256": null,
+    "checked_at": "2026-12-30T18:05:37.923967+00:00",
+    "sha256": "a545c2cbb12a6d2d86653a3602c83cd73d08c2e93d55b54f3efb513dad5c8645",
+    "status": "observation only"
+  },
+  {
+    "url": "https://morth.nic.in/sites/default/files/notifications_document/Notification_no_G_S_R_1096_E_dated_28_11_2016_regarding_Vehicle_fitness_procedure_0.pdf",
+    "reviewed_sha256": null,
+    "checked_at": "2026-12-30T18:05:38.132807+00:00",
+    "status": "unavailable",
+    "error": "ValueError"
+  },
+  {
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13543&Mode=0",
+    "reviewed_sha256": "654bfad1e9803fef2a3692ba78656525323e2e1a82810233f151bd4e9411dcc5",
+    "checked_at": "2026-12-30T18:05:39.068532+00:00",
+    "sha256": "caae5176a6ce7286cb5ce2529b8a325ceb292c71279bc7374d76de56e701f86c",
+    "status": "review change"
+  },
+  {
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13544&Mode=0",
+    "reviewed_sha256": "ea86aaea1df72be17ebea3362eedf141f3d3577d196d84bb7fdc9ce9d41639d2",
+    "checked_at": "2026-12-30T18:05:39.815178+00:00",
+    "sha256": "ea86aaea1df72be17ebea3362eedf141f3d3577d196d84bb7fdc9ce9d41639d2",
+    "status": "unchanged"
+  },
+  {
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13545&Mode=0",
+    "reviewed_sha256": "100e68096dde195afbd2281fc65327d2a434e98464585f464e583ebe181bfa2c",
+    "checked_at": "2026-12-30T18:05:43.331186+00:00",
+    "sha256": "1e877c9ba2db96ff522466034cbaf0d95560cc82bfd11be07f78baf987bc4a44",
+    "status": "review change"
+  },
+  {
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13546&Mode=0",
+    "reviewed_sha256": "4cfcb2dd71eb8f9ad006d7aceb5ff52ed36698e8aa18d91380b46f64681aa57d",
+    "checked_at": "2026-12-30T18:05:43.659134+00:00",
+    "sha256": "d9f1aabefc7b6172e4fa626996b85e22f57527d36932fdef6f9db80e46db8a2b",
+    "status": "review change"
+  },
+  {
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13547&Mode=0",
+    "reviewed_sha256": "4d4d7b297f8b69eb472a13065ef80656dd4dd753f12a249ac59927567aefcf94",
+    "checked_at": "2026-12-30T18:05:43.723056+00:00",
+    "sha256": "4d6b4dce434ec400d0b84e87f50e05b045cefc4fb1260b5cad208e8ad82e52f0",
+    "status": "review change"
+  },
+  {
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13548&Mode=0",
+    "reviewed_sha256": "4bab9b2c769c25419daa235737d5f69c35a5f2efbb87672cbfad76bf2490daa2",
+    "checked_at": "2026-12-30T18:05:44.679922+00:00",
+    "sha256": "2702afac9c1c8ef1ee3e4d06929b7bee81e58033cf4959034edf8c4d3a81b385",
+    "status": "review change"
+  },
+  {
+    "url": "https://rbi.org.in/scripts/NotificationUser.aspx?Id=13549&Mode=0",
+    "reviewed_sha256": "07fc1eb2844ecdcf09d7ef3bb12696956cee76e3613cb1e8bb14d12081cfaf73",
+    "checked_at": "2026-12-30T18:05:46.339598+00:00",
+    "sha256": "9137927fb0070b358b0d02835cd30dcbbd3c443a3c924ed35334f92c3d4c775c",
+    "status": "review change"
+  },
+  {
+    "url": "https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13140",
+    "reviewed_sha256": "2aea53646d0d254c5cd00e11c12b6b660cb3e373e978d8f63330435381120893",
+    "checked_at": "2026-12-30T18:05:47.657145+00:00",
+    "sha256": "4362c02676a1c7140bfedf471374e479d02e69daf865eaea8aece88619936da4",
+    "status": "review change"
+  }
+]

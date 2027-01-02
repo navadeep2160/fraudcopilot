@@ -1,0 +1,89 @@
+{
+  "kind": "apk",
+  "sha256": "b965959387ebe9e154ce7dedabb1440ed41579e7d4e0d2ce95f816cf9280f421",
+  "isolation": "diskless Linux guest",
+  "model": {
+    "task": "historical malware profiles",
+    "score": 0.0244409044621594,
+    "model_sha256": "df8ff722352daa420a4f91a025b421e557e2ca4954a3d2c31f991a97f89283eb"
+  },
+  "static_counts": {
+    "dex": 1,
+    "methods": 2,
+    "entries": 5
+  },
+  "guest_status": "inspected",
+  "risk": {
+    "band": "Needs Verification",
+    "score": 0,
+    "drivers": [],
+    "uncertainty": [
+      "One or more analysis steps failed; failure is evidence, not a clean result."
+    ],
+    "guidance": [
+      "Evidence is insufficient. Verify with the official source before installing."
+    ],
+    "versions": {},
+    "outcome": "escalated",
+    "not_observed": [
+      "APK coverage: Runtime behaviour and publisher identity remain unverified"
+    ],
+    "verdict": "Needs Verification"
+  },
+  "evidence": [
+    {
+      "id": "E-0001",
+      "source": "static",
+      "type": "metadata",
+      "value": "Guest inspected 5 archive entries and 1 DEX files",
+      "location": "offline VM",
+      "confidence": 1.0,
+      "points": 0.0,
+      "attck": null,
+      "supports": "",
+      "note": "",
+      "stage": "root"
+    },
+    {
+      "id": "E-0002",
+      "source": "static",
+      "type": "permission",
+      "value": "android.permission.VIBRATE",
+      "location": "manifest declaration",
+      "confidence": 1.0,
+      "points": 0.0,
+      "attck": null,
+      "supports": "",
+      "note": "",
+      "stage": "root"
+    },
+    {
+      "id": "E-0003",
+      "source": "ml",
+      "type": "model_score",
+      "value": "Historical malware resemblance 0.024",
+      "location": "VM feature vector",
+      "confidence": 1.0,
+      "points": 0.0,
+      "attck": null,
+      "supports": "",
+      "note": "",
+      "stage": "root"
+    },
+    {
+      "id": "E-0004",
+      "source": "rule",
+      "type": "failure",
+      "value": "Runtime behaviour and publisher identity remain unverified",
+      "location": "APK coverage",
+      "confidence": 1.0,
+      "points": 0.0,
+      "attck": null,
+      "supports": "",
+      "note": "",
+      "stage": "root"
+    }
+  ],
+  "test_scope": "authored signed APK",
+  "seconds": 4.834
+}

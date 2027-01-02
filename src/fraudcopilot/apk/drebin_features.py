@@ -57,8 +57,8 @@ def raw_tokens(apk_path: str) -> dict[str, set[str]]:
             if n.endswith(".dex") and "/" not in n:
                 try:
                     strings, refs = parse_dex(z.read(n))
-                except Exception:
-                    continue
+                except (ValueError, IndexError, OSError) as exc:
+                    raise ValueError(f"Unreadable DEX: {n}") from exc
                 for s in strings:
                     if s.startswith(("http://", "https://")):
                         for u in URL_RE.findall(s):

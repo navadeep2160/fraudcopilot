@@ -1,0 +1,31 @@
+{
+  "selection": "First eligible EMSCAD held-out record in archive order for each source label",
+  "offers": [
+    {
+      "sha256": "c2e08a4badd05c69011b7fd96abe621de7189b7110c2f30f5fd2416052cf0ad2",
+      "source_label": 0,
+      "reference_score": 0.004671617593684502,
+      "verdict": "Low-indicators",
+      "seconds": 0.155
+    },
+    {
+      "sha256": "5aece83618ad08688c7916f3f54610567f0fae0e634d6b1ce0ca0f9450c5f381",
+      "source_label": 1,
+      "reference_score": 0.0790826975486683,
+      "verdict": "Low-indicators",
+      "seconds": 0.142
+    }
+  ],
+  "qr": {
+    "image_model": {
+      "task": "localize QR symbols",
+      "status": "ran",
+      "decoded": 1,
+      "model_sha256": "cc49b8c9babaf45f3037610fe499df38c8819ebda29e90ca9f2e33270f6ef809"
+    },
+    "destination": "upi_payment",
+    "field_model": {
+      "status": "model unavailable"
+    }
+  }
+}

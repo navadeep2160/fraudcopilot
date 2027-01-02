@@ -45,27 +45,12 @@ def manifest_info(apk_path: str) -> dict:
     return info
 
 
-def repaired_copy(src, dst):
-    """Copy the APK with false 'encrypted' flags cleared so JADX and Apktool can read it. The original is never changed."""
-    with zipfile.ZipFile(src) as z:
-        infos = z.infolist()
-        if not any(i.flag_bits & 0x1 for i in infos):
-            return src
-        for i in infos:
-            i.flag_bits &= ~0x1
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(dst, "w") as o:
-            for i in infos:
-                if not i.is_dir():
-                    o.writestr(i.filename, z.read(i), compress_type=i.compress_type)
-    return str(dst)
-
-
 def assets_inventory(apk_path: str, limit: int = 60) -> list:
     rows = []
     with zipfile.ZipFile(apk_path) as z:
         for i in z.infolist():
-            i.flag_bits &= ~0x1
+            if i.flag_bits & 1:
+                continue
             if i.is_dir() or i.filename.endswith(".dex") or i.filename == "AndroidManifest.xml":
                 continue
             head = z.open(i).read(65536) if i.file_size else b""
@@ -75,7 +60,7 @@ def assets_inventory(apk_path: str, limit: int = 60) -> list:
 
 
 def investigate(apk_path: str, out_root: str = "reports/investigations", work_root: str = "workspace", scorer=None, pre_text: str | None = None,
-                use_jadx: bool = True, use_apktool: bool = True, jadx_timeout: int = 240, keep_workspace: bool = False) -> dict:
+                use_jadx: bool = True, use_apktool: bool = True, jadx_timeout: int = 240, keep_workspace: bool = False, trace_path=None, force_deep=False) -> dict:
     t0 = time.time()
     store = EvidenceStore()
     work = Path(work_root); work.mkdir(parents=True, exist_ok=True)
@@ -85,12 +70,25 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
     wdir, odir = work / sha12, Path(out_root) / sha12
     odir.mkdir(parents=True, exist_ok=True)
 
-    if it.ok:
+    from ..routing import decide
+    route=decide(it,feats,store,force_deep)
+    deep_start = time.perf_counter()
+    stages = {}
+    graph = {"methods": {}, "witnesses": []}
+    if route["deep"]:
+        from .stages import inspect
+        stages = inspect(it.quarantine_path, store, scorer=scorer)
+        from .callgraph import apply
+        graph = apply(it.quarantine_path, store)
         try:
             manifest = manifest_info(it.quarantine_path)
         except Exception as e:
             store.add("rule", "failure", f"Manifest inspection failed: {type(e).__name__}", location="manifest")
         try:
+            from ..metadata import screen
+            from ..re.identity import load_registry
+            registry = [dict(record, brand=brand, signer_sha256=record.get("sha256", ""), namespace=record.get("namespace", record.get("package", ""))) for brand, records in load_registry().items() for record in records if isinstance(record, dict)]
+            feats["metadata"] = screen(it.quarantine_path, manifest, feats.get("signature", {}), store, registry)
             assets = assets_inventory(it.quarantine_path)
         except Exception as e:
             store.add("rule", "failure", f"Asset inventory failed: {type(e).__name__}", location="assets")
@@ -100,10 +98,6 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
         except Exception as e:
             store.add("rule", "failure", "Identity check failed: " + type(e).__name__, location="identity")
         tool_apk = it.quarantine_path
-        try:
-            tool_apk = repaired_copy(it.quarantine_path, wdir / "repaired.apk")
-        except Exception as e:
-            store.add("rule", "failure", "APK repair failed: " + type(e).__name__, location="repair")
         jr = None
         if use_jadx:
             jr = tools.run_jadx(tool_apk, wdir / "jadx", timeout=jadx_timeout); runs.append(jr)
@@ -129,20 +123,31 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
                 p = min(pts, budget); budget -= p
                 store.add("static", "rule_hit", f"{cid}: class {f} {meaning}", location=f"{f}:{hh[0].line}", points=p, supports=claim,
                           note="Co-occurrence in one first-party class; a sensitive API alone is not proof of intent. Review the code slice.")
-    if it.ok:
+    if route["deep"]:
         try:
             for url, where in iocs.find_iocs(it.quarantine_path):
                 store.add("static", "url", f"connects to or mentions {url}", location=where, points=0, note="Presence is not proof of abuse.")
         except Exception as e:
             store.add("rule", "failure", f"URL extraction failed: {type(e).__name__}", location="iocs")
-    if it.ok:
+    if route["deep"]:
         try:
             for ev in kb.manifest_findings(manifest) + kb.asset_findings(it.quarantine_path) + kb.ioc_matches(manifest, it.sha256, it.quarantine_path):
                 store.add("static", ev["type"], ev["value"], location=ev["location"], points=ev["points"], supports=ev["supports"], note=ev["note"])
         except Exception as e:
             store.add("rule", "failure", "Knowledge-base checks failed: " + type(e).__name__, location="kb")
-    r = fuse(store, {"fraudcopilot": __version__, "stage": "reverse-engineering", "tools": [x.to_dict() for x in runs]},
-             checks_completed=bool(it.ok and feats.get("parsed") and scan is not None))
+    deep_end=time.perf_counter()
+    imported = {"status":"not supplied"}
+    if trace_path:
+        from ..dyn.trace_import import attach
+        imported = attach(trace_path,it.sha256,store)
+    trace_end=time.perf_counter()
+    from ..llm import review
+    import os
+    local_review = review(graph,store,os.getenv("FC_LOCAL_MODEL"))
+    review_end=time.perf_counter()
+    checks_completed = bool(it.ok and feats.get("parsed") and (scan is not None or route["decision"]=="cleared"))
+    r = fuse(store, {"fraudcopilot": __version__, "stage": "reverse-engineering", **feats.get("model_versions",{}), "tools": [x.to_dict() for x in runs]},
+             checks_completed=checks_completed)
 
     slices = []
     if scan is not None:
@@ -151,11 +156,14 @@ def investigate(apk_path: str, out_root: str = "reports/investigations", work_ro
             for h in hh[:2]:
                 slices.append({"chain": cid, "file": f, "line": h.line, "behavior": h.behavior, "code": codescan.slice_lines(base, scan_kind, f, h.line)})
 
-    pkg = {"sha256": it.sha256, "investigation_seconds": round(time.time() - t0, 1), "risk": r.to_dict(), "tool_runs": [x.to_dict() for x in runs],
+    pkg = {"checks_completed":checks_completed,"routing":route,"imported_trace": imported, "local_review": local_review, "stages": stages, "deep_graph": graph, "sha256": it.sha256, "investigation_seconds": round(time.time() - t0, 1), "risk": r.to_dict(), "tool_runs": [x.to_dict() for x in runs],
            "manifest": manifest, "assets": assets, "code_scan": {"kind": scan_kind, "files_scanned": getattr(scan, "files_scanned", 0),
            "first_party_files": getattr(scan, "first_party_files", 0), "behaviors": {k: len(v) for k, v in (scan.hits if scan else {}).items()}},
            "code_slices": slices, "features": {k: v for k, v in feats.items() if k != "urls_in_code"}, "evidence": store.to_list()}
-    for name, obj in (("manifest.json", manifest), ("permissions.json", manifest.get("permissions", [])), ("components.json", manifest.get("components", {})),
+    pkg["tier_seconds"]={**feats.get("tier_seconds",{}),"2":deep_end-deep_start,"3":trace_end-deep_end,"4":review_end-trace_end}
+    pkg["claim_details"] = {key:{**detail,"sources":[kb.sources().get(row["source"],{}) for row in detail.get("evidence",[])]}
+                           for key,detail in kb.claims().items() if any(e.supports==key for e in store.all())}
+    for name, obj in (("report.json",pkg),("manifest.json", manifest), ("permissions.json", manifest.get("permissions", [])), ("components.json", manifest.get("components", {})),
                       ("embedded_assets.json", assets), ("tool_runs.json", pkg["tool_runs"]), ("code_findings.json", {"summary": pkg["code_scan"], "slices": slices}),
                       ("evidence.json", pkg["evidence"]), ("risk_assessment.json", pkg["risk"]), ("final_investigation_report.json", pkg)):
         (odir / name).write_text(json.dumps(obj, indent=2, default=str))

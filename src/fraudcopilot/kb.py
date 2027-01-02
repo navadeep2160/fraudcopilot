@@ -39,10 +39,7 @@ def indicators():
 
 
 def _zip(path):
-    z = zipfile.ZipFile(path)
-    for i in z.infolist():
-        i.flag_bits &= ~0x1
-    return z
+    return zipfile.ZipFile(path)
 
 
 def _f(value, location, points, supports, note, typ="rule_hit"):

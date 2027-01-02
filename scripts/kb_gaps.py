@@ -1,14 +1,22 @@
-"""List finding codes that appear in saved reports but have no knowledge-base entry. Exit code 1 if any are missing."""
-import glob, json, sys
-claims = set(json.load(open("knowledge/claims.json")))
-seen = {}
-for f in glob.glob("reports/investigations/*/evidence.json"):
-    for e in json.load(open(f)):
-        for k in (e.get("supports") or "").split(","):
-            if k.strip():
-                seen.setdefault(k.strip(), set()).add(e["type"])
-missing = sorted(set(seen) - claims)
-print(f"{len(set(seen) & claims)} of {len(seen)} codes in your reports are covered")
-for k in missing:
-    print("  missing:", k, sorted(seen[k]))
-sys.exit(1 if missing else 0)
+"""Verify scenario and saved-report claim references against the current KB."""
+import json
+from pathlib import Path
+
+
+def check(root):
+    knowledge = root / "knowledge"
+    known = json.loads((knowledge / "claims.json").read_text())
+    scenarios = json.loads((knowledge / "scenarios.json").read_text())
+    used = {row["claim"] for row in scenarios}
+    for path in sorted((root / "reports/investigations").glob("*/evidence.json")):
+        for row in json.loads(path.read_text()):
+            used.update(k.strip() for k in (row.get("supports") or "").split(",") if k.strip())
+    return used, used - known.keys()
+
+
+if __name__ == "__main__":
+    used, missing = check(Path(__file__).resolve().parents[1])
+    print(f"{len(used) - len(missing)} of {len(used)} scenario or saved-report claim keys covered")
+    for key in sorted(missing):
+        print("Missing", key)
+    raise SystemExit(bool(missing))

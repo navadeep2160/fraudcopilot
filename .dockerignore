@@ -1,0 +1,14 @@
+.git
+.venv
+workspace
+quarantine
+data/raw
+results/generated
+*.apk
+*.gguf
+*.pkl
+fraudcopilot-reference
+*.sqlite*
+.env*
+.git*
+*.zip

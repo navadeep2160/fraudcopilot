@@ -1,0 +1,8 @@
+{
+  "small_finance": {"url":"https://rbi.org.in/Scripts/NotificationUser.aspx?Id=13108&Mode=0","from":"2026-10-01","clauses":"67–71"},
+  "payments": {"url":"https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13089","from":"2026-10-01","clauses":"24–28"},
+  "regional_rural": {"url":"https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13039","from":"2026-10-01","clauses":"119–123"},
+  "urban_cooperative": {"url":"https://www.rbi.org.in/SCRIPTS/BS_ViewMasDirections.aspx?id=13013","from":"2026-10-01","clauses":"56–59, Tables 2 and 3"},
+  "rural_cooperative": {"url":"https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12987&Mode=0","from":"2026-10-01","clauses":"61–65"},
+  "local_area": {"url":"https://rbi.org.in/scripts/NotificationUser.aspx?Id=13063&Mode=0","clauses":null}
+}

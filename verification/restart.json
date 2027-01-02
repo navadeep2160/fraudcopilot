@@ -1,0 +1,20 @@
+{
+  "scope": "signed authored APK and a disposable local database",
+  "forced_worker_exit_and_sqlite_reopen": {
+    "states": [
+      "queued",
+      "running",
+      "interrupted",
+      "running",
+      "complete"
+    ],
+    "input_sha256": "b965959387ebe9e154ce7dedabb1440ed41579e7d4e0d2ce95f816cf9280f421",
+    "total_seconds": 9.765
+  },
+  "guest_timeout": {
+    "verdict": "Needs Verification",
+    "evidence": [
+      "Guest check incomplete (TimeoutExpired)"
+    ]
+  }
+}
