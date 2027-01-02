@@ -9,6 +9,43 @@
     "apk": "Low-indicators",
     "recovery": "Recovery guidance"
   },
+  "accessibility": {
+    "message": {
+      "violations": [],
+      "passes": 22,
+      "incomplete": 1
+    },
+    "url": {
+      "violations": [],
+      "passes": 22,
+      "incomplete": 1
+    },
+    "upi": {
+      "violations": [],
+      "passes": 22,
+      "incomplete": 1
+    },
+    "qr": {
+      "violations": [],
+      "passes": 22,
+      "incomplete": 0
+    },
+    "apk": {
+      "violations": [],
+      "passes": 22,
+      "incomplete": 0
+    },
+    "offer": {
+      "violations": [],
+      "passes": 22,
+      "incomplete": 1
+    },
+    "recovery": {
+      "violations": [],
+      "passes": 22,
+      "incomplete": 0
+    }
+  },
   "horizontal_overflow": false,
   "form_controls_labelled": true
 }

@@ -71,6 +71,7 @@ def inspect_case(client, data, key=None):
             "accepted_citations": len(claims),
             "all_accepted_coordinates_verified": verified,
             "rejected": review.get("rejected"),
+            "additional_tool_reads": review.get("reads"),
             "seconds": round(time.monotonic() - started, 3),
         }
         if not verified:

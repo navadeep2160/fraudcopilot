@@ -1,0 +1,423 @@
+{
+  "on": {
+    "apk": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": 0.21965103373530445,
+      "status": null,
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 28,
+      "sites": 24,
+      "guest": "inspected"
+    },
+    "neutral offer": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": 0.05413911833319841,
+      "status": "review leads",
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 3,
+      "sites": 0,
+      "guest": null
+    },
+    "two-lead offer": {
+      "verdict": "Warning signs",
+      "points": 16.0,
+      "hist": 0.20186599692814444,
+      "status": "review leads",
+      "findings": [],
+      "leads": [
+        "upfront_payment",
+        "account_forwarding"
+      ],
+      "amount": null,
+      "regime": null,
+      "ev": 5,
+      "sites": 0,
+      "guest": null
+    },
+    "upi125": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "WELL_FORMED",
+      "findings": [],
+      "leads": [],
+      "amount": "125",
+      "regime": null,
+      "ev": 6,
+      "sites": 0,
+      "guest": null
+    },
+    "upi425": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "WELL_FORMED",
+      "findings": [],
+      "leads": [],
+      "amount": "425",
+      "regime": null,
+      "ev": 6,
+      "sites": 0,
+      "guest": null
+    },
+    "qrupi": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "WELL_FORMED",
+      "findings": [],
+      "leads": [],
+      "amount": "125",
+      "regime": null,
+      "ev": 6,
+      "sites": 0,
+      "guest": null
+    },
+    "root": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": 0.6731967529855833,
+      "status": "NO_WARNING_SIGNS",
+      "findings": [
+        "official"
+      ],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 4,
+      "sites": 0,
+      "guest": null
+    },
+    "lookalike": {
+      "verdict": "Warning signs",
+      "points": 10.0,
+      "hist": 0.5070367720899054,
+      "status": "CHECK_CAREFULLY",
+      "findings": [
+        "subdomains",
+        "brand"
+      ],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 5,
+      "sites": 0,
+      "guest": null
+    },
+    "qrurl": {
+      "verdict": "Warning signs",
+      "points": 10.0,
+      "hist": 0.5070367720899054,
+      "status": "CHECK_CAREFULLY",
+      "findings": [
+        "subdomains",
+        "brand"
+      ],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 5,
+      "sites": 0,
+      "guest": null
+    },
+    "deep": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": "unrepresented legitimate path stratum",
+      "status": "NO_WARNING_SIGNS",
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 3,
+      "sites": 0,
+      "guest": null
+    },
+    "sms appointment": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": 0.08810588498013701,
+      "status": "NO_WARNING_SIGNS",
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 3,
+      "sites": 0,
+      "guest": null
+    },
+    "sms prize": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": 0.2453744593448215,
+      "status": "NO_WARNING_SIGNS",
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 3,
+      "sites": 0,
+      "guest": null
+    },
+    "hindi": {
+      "verdict": "Warning signs",
+      "points": 35.0,
+      "hist": "requires English input",
+      "status": "MATCHES_SCAM_PATTERNS",
+      "findings": [
+        "otp_request"
+      ],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 4,
+      "sites": 0,
+      "guest": null
+    },
+    "prior": {
+      "verdict": "Recovery guidance",
+      "points": 0,
+      "hist": "lost_or_compromised",
+      "status": null,
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": "before 2027",
+      "ev": 4,
+      "sites": 0,
+      "guest": null
+    },
+    "amended": {
+      "verdict": "Recovery guidance",
+      "points": 0,
+      "hist": "lost_or_compromised",
+      "status": null,
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": "2027 amendment",
+      "ev": 4,
+      "sites": 0,
+      "guest": null
+    }
+  },
+  "off": {
+    "apk": {
+      "verdict": "Needs Verification",
+      "points": 0,
+      "hist": null,
+      "status": null,
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 27,
+      "sites": 24,
+      "guest": "inspected"
+    },
+    "neutral offer": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "review leads",
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 2,
+      "sites": 0,
+      "guest": null
+    },
+    "two-lead offer": {
+      "verdict": "Warning signs",
+      "points": 16.0,
+      "hist": null,
+      "status": "review leads",
+      "findings": [],
+      "leads": [
+        "upfront_payment",
+        "account_forwarding"
+      ],
+      "amount": null,
+      "regime": null,
+      "ev": 4,
+      "sites": 0,
+      "guest": null
+    },
+    "upi125": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "WELL_FORMED",
+      "findings": [],
+      "leads": [],
+      "amount": "125",
+      "regime": null,
+      "ev": 6,
+      "sites": 0,
+      "guest": null
+    },
+    "upi425": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "WELL_FORMED",
+      "findings": [],
+      "leads": [],
+      "amount": "425",
+      "regime": null,
+      "ev": 6,
+      "sites": 0,
+      "guest": null
+    },
+    "qrupi": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "WELL_FORMED",
+      "findings": [],
+      "leads": [],
+      "amount": "125",
+      "regime": null,
+      "ev": 6,
+      "sites": 0,
+      "guest": null
+    },
+    "root": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "NO_WARNING_SIGNS",
+      "findings": [
+        "official"
+      ],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 3,
+      "sites": 0,
+      "guest": null
+    },
+    "lookalike": {
+      "verdict": "Warning signs",
+      "points": 10.0,
+      "hist": null,
+      "status": "CHECK_CAREFULLY",
+      "findings": [
+        "subdomains",
+        "brand"
+      ],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 4,
+      "sites": 0,
+      "guest": null
+    },
+    "qrurl": {
+      "verdict": "Warning signs",
+      "points": 10.0,
+      "hist": null,
+      "status": "CHECK_CAREFULLY",
+      "findings": [
+        "subdomains",
+        "brand"
+      ],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 4,
+      "sites": 0,
+      "guest": null
+    },
+    "deep": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "NO_WARNING_SIGNS",
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 2,
+      "sites": 0,
+      "guest": null
+    },
+    "sms appointment": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "NO_WARNING_SIGNS",
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 2,
+      "sites": 0,
+      "guest": null
+    },
+    "sms prize": {
+      "verdict": "Low-indicators",
+      "points": 0,
+      "hist": null,
+      "status": "NO_WARNING_SIGNS",
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 2,
+      "sites": 0,
+      "guest": null
+    },
+    "hindi": {
+      "verdict": "Warning signs",
+      "points": 35.0,
+      "hist": null,
+      "status": "MATCHES_SCAM_PATTERNS",
+      "findings": [
+        "otp_request"
+      ],
+      "leads": [],
+      "amount": null,
+      "regime": null,
+      "ev": 3,
+      "sites": 0,
+      "guest": null
+    },
+    "prior": {
+      "verdict": "Recovery guidance",
+      "points": 0,
+      "hist": null,
+      "status": null,
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": "before 2027",
+      "ev": 4,
+      "sites": 0,
+      "guest": null
+    },
+    "amended": {
+      "verdict": "Recovery guidance",
+      "points": 0,
+      "hist": null,
+      "status": null,
+      "findings": [],
+      "leads": [],
+      "amount": null,
+      "regime": "2027 amendment",
+      "ev": 4,
+      "sites": 0,
+      "guest": null
+    }
+  },
+  "apk_sha256": "70e9b8490e5303210b93c7505e05f6b04724f20a426f5ac20c5d677b9147d085"
+}

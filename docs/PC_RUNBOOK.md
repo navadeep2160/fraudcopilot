@@ -1,6 +1,6 @@
 # Fraud Copilot on your PC
 
-**Verification date · 1 January 2027.** The private web service accepts real submissions. On the verification machine, real APK bytes went through HTTP, a job queue, a network-isolated Linux guest, binary XML/DEX extraction, a fitted classifier and an evidence report. A separate analyst request reached a local 7B model and returned a verified byte-offset citation. Indian banking-fraud accuracy, transaction outcomes and human analyst effectiveness remain unmeasured. Watch for the difference between a job completing and an answer being correct.
+**Verification dates · 1–2 January 2027.** The private web service accepts real submissions. On the verification machine, real APK bytes went through HTTP, a job queue, a network-isolated Linux guest, binary XML/DEX extraction, a fitted classifier and an evidence report. A separate analyst request reached a local 7B model and returned a verified byte-offset citation. Indian banking-fraud accuracy, transaction outcomes and human analyst effectiveness remain unmeasured. Watch for the difference between a job completing and an answer being correct.
 
 ## What runs in each module
 
@@ -18,6 +18,12 @@ Each piece of evidence carries its source, type, location and identifier. Parser
 
 On APKs the analyst can request local code review. The reviewer gets bounded instructions and candidate witnesses, can ask for a method, CFG/AST, callers, callees, API sites or a bounded slice, and returns evidence IDs, methods and byte offsets. The verifier checks coordinates against the dossier and requires a majority. The agent has no shell or arbitrary network tool. In the final controlled benchmark it answered from supplied evidence and issued **zero extra tool reads**. Static references describe code present in the APK. An imported, digest-bound external trace is a separate tier. Submitted APKs are never installed or executed by this service.
 
+### Does enabling the pack actually change a verdict?
+
+I repeated all 15 inputs from the earlier audit with the pack enabled and disabled through separate HTTP workers. All 30 completed. With the pack on, nine returned Low-indicators, four returned Warning signs and two returned Recovery guidance. With it off, the small F-Droid APK changed from Low-indicators to Needs Verification. The points were identical across those 15 pairs. Model outputs varied, including 0.673 for the genuine SBI domain and 0.507 for its lookalike. The lower risk band on the real domain came from the directory check.
+
+To exercise the learned positive branch, I then took the first source-labelled, held-out fraudulent job ad with a model score of at least 0.8. Both runs had **zero regex hits**. Its 0.904 score contributed 20.2 points and changed the verdict from Low-indicators to Warning signs. This deliberately selected example demonstrates the wiring. The full 2,371-ad holdout below measures performance and includes all misses. [Paired results](../verification/pc-paired-submissions.json) · [Positive branch](../verification/pc-offer-model-effect.json)
+
 ## Measured results
 
 | Test population | Result | Interpretation |
@@ -32,7 +38,7 @@ On APKs the analyst can request local code review. The reviewer gets bounded ins
 | Three-minute repeated URL run | 162 completed, zero request errors, p95 0.153 s. | Single sequential URL client; a production soak remains outstanding. |
 | Concurrent HTTP jobs | 50/50 small submissions completed under one second on the verification host. p95 0.452 s. | Submission through SSE completion and report retrieval. APK VM and LLM time are separate. |
 
-The native regression run passed 144 tests, including the trusted benign APK test with JADX, Apktool and apksigner installed. Ruff, the configured mypy target and reproduction also passed. The earlier recordings, including the failed 7B review, remain in Git. The successful benchmark used local **llama.cpp**. The PC instructions use Ollama's loopback interface to run the same model family. The downloaded Ollama model has its own digest. Machine speed and model packaging can change results. [Holdouts](../verification/reference-holdout.json) · [Offers](../verification/offer-holdout.json) · [Actual offers and neural QR](../verification/pc-model-wiring.json) · [APK cohort](../verification/fdroid-cohort.json) · [Live analyst check](../verification/pc-llm.json) · [First attempt](../verification/pc-llm-initial.json) · [7B benchmark](../verification/qwen7-final.json)
+The native regression run passed 144 tests, including the trusted benign APK test with JADX, Apktool and apksigner installed. Ruff, the configured mypy target and reproduction also passed. The earlier recordings, including the failed 7B review, remain in Git. The controlled benchmark used local **llama.cpp**. A second end-to-end run used **Ollama 0.40.26** and the published `qwen2.5-coder:7b` tag. Its manifest digest starts `dae161e27b0e`. The real model returned a verified citation in 37.3 seconds. The same run loaded the five reference classifiers and the QR network. [Ollama receipt](../verification/pc-ollama.json). The same Ollama model reviewed Red Screen v3 from F-Droid. The guest exported 24 static witnesses and six methods with CFGs. The model returned an empty claim list after 68.6 seconds and requested no extra tool reads. This independent APK result establishes that the review ran. It supplies no positive evidence about the model’s ability to explain that app. [External APK review](../verification/pc-ollama-fdroid.json). Machine speed and model packaging can change results. [Holdouts](../verification/reference-holdout.json) · [Offers](../verification/offer-holdout.json) · [Actual offers and neural QR](../verification/pc-model-wiring.json) · [APK cohort](../verification/fdroid-cohort.json) · [Live analyst check](../verification/pc-llm.json) · [First attempt](../verification/pc-llm-initial.json) · [7B benchmark](../verification/qwen7-final.json)
 
 ## Run on Windows or Linux
 
@@ -168,7 +174,7 @@ docker compose exec fraudcopilot cat workspace/compose-check.json
 docker compose --profile llm down
 ```
 
-The native measurements above came from a machine without a Docker daemon. The GitHub verification workflow builds the Compose service and tests an actual signed fixture through its HTTP endpoint. The personal-host check additionally exercises private model weights and the local LLM.
+The native measurements above came from a machine without a Docker daemon. GitHub Actions independently built the container, waited for its application health check, and passed a signed fixture through HTTP and the real QEMU guest. [Container verification run](https://github.com/navadeep2160/fraudcopilot/actions/runs/53242694757). The personal-host check additionally exercises private model weights and the local LLM.
 
 ### Check the eight RBI source snapshots
 
@@ -206,6 +212,25 @@ env -u FC_REFERENCE_MODELS -u FC_LOCAL_MODEL make test quality
 make reproduce status
 ```
 
+To rerun the model comparison on exactly the audit APK (Red Screen v3), download this public F-Droid build and verify its digest first:
+
+```bash
+curl -fLsS --retry 2 'https://f-droid.org/repo/org.vi_server.red_screen_3.apk' -o workspace/red-screen.apk
+echo '70e9b8490e5303210b93c7505e05f6b04724f20a426f5ac20c5d677b9147d085  workspace/red-screen.apk' | sha256sum -c - &&
+  .venv/bin/python scripts/compare_live_models.py --apk workspace/red-screen.apk --out workspace/paired.json
+```
+
+To check accessibility on the local, running service, install Playwright and axe-core for the verification tools. The test loads axe-core only in the test browser.
+
+```bash
+sudo apt-get install -y npm
+.venv/bin/python -m pip install playwright
+.venv/bin/python -m playwright install --with-deps chromium
+npm install --prefix workspace/qa axe-core@4.10.3
+.venv/bin/python scripts/browser_acceptance.py http://127.0.0.1:8765 \
+  --axe workspace/qa/node_modules/axe-core/axe.min.js --out workspace/browser-check.json
+```
+
 F-Droid's live index evolves. The cohort receipt pins the twelve original digests. The APK holdout is a different population. To reproduce the full English SMS measurement, supply the original `SMSSpamCollection` tab-separated file with SHA-256 `7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d` using `--sms`. The verifier rejects a different file. For the job-ad measurement obtain the original EMSCAD archive with the digest in the receipt and run:
 
 ```bash
@@ -237,7 +262,7 @@ Restart the native service with this variable to load the fitted artifact. Other
 | Bank signers | Enrollment now verifies the original APK signature with Android apksigner, records provenance and handles multiple enrolled fingerprints. | Populate from verified official installed artifacts and integrate verified identity into the live guest report. An empty registry cannot verify bank app identity. |
 | RBI | Eight archived primary sources; seven changed in bytes on recheck. Two had identical visible text, five differed only in punctuation and file-size capitalization. One was byte-identical. Seven bank classes have the January 2027 rules. For the final quarter of 2026 the app also cites reviewed prior provisions for small finance, payments, regional rural, urban and rural co-operative banks, plus the earlier commercial provision. | Earlier Local Area Bank and out-of-scope dates require source review. The five added prior references are not part of the eight-file archive. Qualified reviewer sign-off remains open. |
 | Languages | English spam holdout measured. Native-script inputs can be submitted. | Human-labelled, dated Hindi, Telugu and Hinglish cohorts with adjudication and per-language measurement. |
-| Deployment | Native loopback service, software QEMU, local 7B and HTTP queue exercised. Browser tests check labelled controls and narrow-screen layout. | Personal PC/Compose, host-level packet capture, physical camera, screen-reader review and production load profile. |
+| Deployment | Native loopback service, software QEMU, local 7B and HTTP queue exercised. Chromium verified four submitted flows and narrow-screen layout. Axe 4.10.3 found zero automated WCAG A/AA violations across the seven intake forms; four views had one rule requiring manual review. | Personal PC/Compose, host-level packet capture, physical camera, screen-reader review and production load profile. |
 | Release and research | README, runbook, test receipts and traceable paper register. Two unnamed slide citations now describe what can actually be identified. | Exact original slide attribution requires bibliographic details from the author. |
 | Human study | Analyst case recording and evaluation templates in the repository. | Recruit independent reviewers, retain adjudications and run the presentation rehearsal. |
 
